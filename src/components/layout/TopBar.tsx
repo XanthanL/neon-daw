@@ -129,10 +129,12 @@ function LoopBarsPicker() {
       key={label}
       type="button"
       onClick={onClick}
-      className={`h-9 min-w-9 cursor-pointer rounded-lg border-2 border-ink px-2 text-xs font-extrabold text-ink transition-all select-none ${
-        on ? 'bg-neon-pink' : 'bg-card shadow-hard-sm active:-translate-y-0.5'
+      className={`h-9 min-w-9 cursor-pointer rounded-lg border px-2 font-mono text-xs font-extrabold transition-colors select-none ${
+        on
+          ? 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink'
+          : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
       }`}
-      style={on ? { boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px rgba(255,61,190,0.6)' } : undefined}
+      style={on ? { boxShadow: '0 0 16px -4px rgba(255,61,190,0.6)' } : undefined}
     >
       {label}
     </button>
@@ -182,7 +184,7 @@ function BpmControl() {
         aria-valuemax={200}
         aria-valuenow={bpm}
         tabIndex={0}
-        className="sticker-sandwich flex cursor-ns-resize items-baseline gap-1.5 px-2.5 py-1.5 select-none touch-none md:px-3"
+        className="flex cursor-ns-resize items-baseline gap-1.5 rounded-xl border border-ink/12 bg-ink/[0.04] px-2.5 py-1.5 transition-colors select-none touch-none hover:border-ink/25 md:px-3"
         onPointerDown={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -208,7 +210,7 @@ function BpmControl() {
           else if (e.key === 'ArrowDown') setBpm(bpm - 1);
         }}
       >
-        <span className="text-lg leading-none font-extrabold text-ink tabular-nums md:text-xl">
+        <span className="font-mono text-lg leading-none font-extrabold text-ink tabular-nums md:text-xl">
           {bpm}
         </span>
         <span className="label-caps">BPM</span>
@@ -240,10 +242,10 @@ function PatternSelect() {
         type="button"
         aria-pressed={active}
         onClick={() => setCurrentPatternId(p.id)}
-        className={`shrink-0 cursor-pointer rounded-full border-2 border-ink px-3 py-1 text-xs font-bold whitespace-nowrap text-ink transition-all ${
+        className={`shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-bold whitespace-nowrap transition-colors ${
           active
-            ? 'bg-neon-cyan shadow-[2px_2px_0_#17171C,0_0_10px_rgba(0,229,255,0.6)]'
-            : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            ? 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_16px_-4px_rgba(0,229,255,0.65)]'
+            : 'border-ink/12 bg-ink/[0.04] text-fg-muted hover:border-ink/25 hover:text-ink'
         }`}
       >
         {p.name}
@@ -359,10 +361,10 @@ function PlayModeToggle() {
       <button
         type="button"
         onClick={() => setPlayMode(playMode === 'song' ? 'pattern' : 'song')}
-        className={`flex items-center gap-1.5 rounded-full border-2 border-ink px-3 py-1 text-xs font-extrabold whitespace-nowrap text-ink transition-all select-none ${
+        className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold whitespace-nowrap transition-colors select-none ${
           playMode === 'song'
-            ? 'bg-neon-green shadow-[2px_2px_0_#17171C,0_0_10px_rgba(57,255,136,0.6)]'
-            : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            ? 'border-neon-green/70 bg-neon-green/15 text-neon-green shadow-[0_0_16px_-4px_rgba(57,255,136,0.65)]'
+            : 'border-ink/12 bg-ink/[0.04] text-fg-muted hover:border-ink/25 hover:text-ink'
         }`}
       >
         <ListMusic className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -467,7 +469,7 @@ function FileActions() {
         }}
       />
       <HistoryButtons />
-      <div className="h-9 w-0.5 rounded-full bg-ink/10" />
+      <div className="h-6 w-px bg-ink/10" />
       <IconButton label={t.topbar.exportProject} onClick={onExport}>
         <Download />
       </IconButton>
@@ -498,7 +500,7 @@ function SheetCell({
 }) {
   return (
     <div
-      className={`flex flex-col gap-2 rounded-xl border-2 border-ink bg-card p-2.5 shadow-hard-sm ${
+      className={`flex flex-col gap-2 rounded-xl border border-ink/10 bg-ink/[0.03] p-2.5 ${
         wide ? 'col-span-2' : ''
       }`}
     >
@@ -536,12 +538,14 @@ function OverflowSheet({ open, onClose }: { open: boolean; onClose: () => void }
           <button
             type="button"
             onClick={() => setPlayMode(playMode === 'song' ? 'pattern' : 'song')}
-            className={`flex h-10 items-center gap-1.5 rounded-lg border-2 border-ink px-2.5 text-xs font-extrabold text-ink transition-all select-none ${
-              playMode === 'song' ? 'bg-neon-green' : 'bg-card shadow-hard-sm'
+            className={`flex h-10 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-extrabold transition-colors select-none ${
+              playMode === 'song'
+                ? 'border-neon-green/70 bg-neon-green/15 text-neon-green'
+                : 'border-ink/12 bg-ink/5 text-fg-muted hover:text-ink'
             }`}
             style={
               playMode === 'song'
-                ? { boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px rgba(57,255,136,0.6)' }
+                ? { boxShadow: '0 0 16px -4px rgba(57,255,136,0.6)' }
                 : undefined
             }
           >
@@ -589,7 +593,7 @@ export function TopBar() {
 
   return (
     <>
-      <header className="z-10 flex h-14 shrink-0 items-center gap-2 border-b-2 border-ink bg-bg-warm px-3 md:h-auto md:flex-wrap md:items-center md:gap-x-5 md:gap-y-3 md:px-4 md:py-2">
+      <header className="z-10 flex h-14 shrink-0 items-center gap-2 border-b border-ink/10 bg-bg-warm/80 px-3 backdrop-blur-md md:h-auto md:flex-wrap md:items-center md:gap-x-5 md:gap-y-3 md:px-4 md:py-2">
         {/* 移动端：左上角光盘 Logo 即抽屉锚点，开合都用它（与桌面竖栏同源图标） */}
         <div className="shrink-0 md:hidden">
           <DiscLogo
@@ -608,7 +612,7 @@ export function TopBar() {
           <LoopMetronomeButtons />
         </div>
 
-        <div className="hidden h-9 w-0.5 shrink-0 rounded-full bg-ink/10 md:block" />
+        <div className="hidden h-6 w-px shrink-0 bg-ink/10 md:block" />
         <BpmControl />
         <PatternSelect />
         <div className="hidden md:flex">

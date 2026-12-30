@@ -61,17 +61,15 @@ export function ExpandStrip({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-2 border-ink bg-card px-2.5 py-1.5 text-xs font-extrabold text-ink shadow-hard-sm transition-all select-none ${onlyMobile} ${
-          open ? '' : 'active:translate-y-0.5 active:shadow-none'
-        }`}
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-ink/12 bg-ink/5 px-2.5 py-1.5 text-xs font-bold text-ink transition-colors select-none hover:bg-ink/10 hover:border-ink/25 ${onlyMobile}`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           {icon}
           <span className="truncate">{summary}</span>
         </span>
         <ChevronDown
-          strokeWidth={2.6}
-          className={`h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          strokeWidth={2.4}
+          className={`h-4 w-4 shrink-0 opacity-70 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -80,7 +78,7 @@ export function ExpandStrip({
           onClick={closeOnPick}
           className={
             hangs
-              ? `absolute top-full right-0 z-30 mt-1.5 flex max-h-56 w-64 max-w-[calc(100vw-6rem)] flex-wrap gap-1.5 overflow-y-auto rounded-xl border-2 border-ink bg-bg-warm p-2 shadow-hard ${onlyMobile} ${listClassName}`
+              ? `absolute top-full right-0 z-30 mt-1.5 flex max-h-56 w-64 max-w-[calc(100vw-6rem)] flex-wrap gap-1.5 overflow-y-auto rounded-xl border border-ink/12 bg-bg-warm p-2 shadow-hard-lg ${onlyMobile} ${listClassName}`
               : `mt-1.5 flex flex-wrap gap-1.5 md:hidden ${listClassName}`
           }
         >

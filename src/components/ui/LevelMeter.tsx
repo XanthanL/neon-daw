@@ -15,16 +15,19 @@ export interface LevelMeterProps {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-/** 荧光绿 → 荧光黄 → 荧光粉（电平表专用渐变） */
-const GRADIENT_VERTICAL = 'linear-gradient(to top, #39FF88 0%, #39FF88 52%, #FFE600 74%, #FF3DBE 100%)';
-const GRADIENT_HORIZONTAL = 'linear-gradient(to right, #39FF88 0%, #39FF88 52%, #FFE600 74%, #FF3DBE 100%)';
+/** 信号表渐变：荧光绿 → 黄 → 粉（电平越高越危险） */
+const GRADIENT_VERTICAL =
+  'linear-gradient(to top, #39FF88 0%, #39FF88 52%, #FFE600 74%, #FF3DBE 100%)';
+const GRADIENT_HORIZONTAL =
+  'linear-gradient(to right, #39FF88 0%, #39FF88 52%, #FFE600 74%, #FF3DBE 100%)';
 
 /** 峰值衰减速率（值/秒） */
 const PEAK_DECAY = 0.28;
 
 /**
- * 电平表：荧光绿→黄→粉渐变细条，接受 0-1 实时值
- * 内置峰值保持（黑色峰值线缓慢回落）
+ * 暗场信号电平表：
+ * 深槽 + 发丝边 + 内凹阴影 + 荧光渐变填充（带外发光）+ 亮色峰值保持线；
+ * 槽面叠四分之一刻度分度线，像仪表条
  */
 export function LevelMeter({
   value,
@@ -57,18 +60,25 @@ export function LevelMeter({
     : { width: `${v * 100}%`, height: '100%', left: 0, top: 0 };
 
   const peakStyle = vertical
-    ? { bottom: `${peak * 100}%`, left: 0, right: 0, height: 2 }
-    : { left: `${peak * 100}%`, top: 0, bottom: 0, width: 2 };
+    ? { bottom: `${peak * 100}%`, left: 0, right: 0, height: 1.5 }
+    : { left: `${peak * 100}%`, top: 0, bottom: 0, width: 1.5 };
+
+  /* 刻度分度线：每 25% 一道（槽面凹刻） */
+  const ticks = vertical
+    ? 'repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), rgba(232,236,246,0.14) calc(25% - 1px), rgba(232,236,246,0.14) 25%)'
+    : 'repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), rgba(232,236,246,0.14) calc(25% - 1px), rgba(232,236,246,0.14) 25%)';
 
   return (
     <div
       aria-hidden
-      className={`relative overflow-hidden rounded-full border-2 border-ink bg-panel ${className}`}
-      style={
-        vertical
+      className={`relative overflow-hidden rounded-[4px] border border-ink/10 bg-panel ${className}`}
+      style={{
+        ...(vertical
           ? { width: thickness, height: length }
-          : { width: length, height: thickness }
-      }
+          : { width: length, height: thickness }),
+        backgroundImage: ticks,
+        boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.55)',
+      }}
     >
       {/* 荧光渐变填充 */}
       <div
@@ -76,13 +86,13 @@ export function LevelMeter({
         style={{
           ...fillStyle,
           background: vertical ? GRADIENT_VERTICAL : GRADIENT_HORIZONTAL,
-          boxShadow: '0 0 6px rgba(57, 255, 136, 0.55)',
+          boxShadow: '0 0 10px rgba(57, 255, 136, 0.4)',
         }}
       />
       {/* 峰值保持线 */}
-      {showPeak && (
+      {showPeak && peak > 0.01 && (
         <div
-          className="absolute bg-ink transition-[bottom,left] duration-100 ease-linear"
+          className="absolute bg-ink/90 transition-[bottom,left] duration-100 ease-linear"
           style={peakStyle}
         />
       )}

@@ -7,7 +7,7 @@ export interface KnobProps {
   max?: number;
   onChange: (value: number) => void;
   label?: string;
-  /** 荧光通道色（弧线 + 中心点高光） */
+  /** 信号色（值弧 + 中心点高光） */
   color?: string;
   /** 旋钮直径 px */
   size?: number;
@@ -42,8 +42,8 @@ const arcPath = (t: number, r = 28, cx = 32, cy = 32) => {
 };
 
 /**
- * 旋钮：垂直拖动调参（150px 拖满量程）、滚轮微调、双击重置
- * 三明治法则：白底圆体 + 黑描边 + 硬阴影 + 荧光弧小面积高光
+ * 暗场旋钮：垂直拖动调参（150px 拖满量程）、滚轮微调、双击重置
+ * 深色旋钮体（内高光 + 柔影）+ 发丝弧轨 + 信号色值弧（发光）+ 指针
  */
 export function Knob({
   value,
@@ -153,7 +153,7 @@ export function Knob({
             onChange(quantize(value - step));
         }}
       >
-        {/* 荧光值弧（小面积高光） */}
+        {/* 弧轨 + 信号色值弧 */}
         <svg
           className="pointer-events-none absolute inset-0"
           viewBox="0 0 64 64"
@@ -162,10 +162,9 @@ export function Knob({
           <path
             d={arcPath(1)}
             fill="none"
-            stroke="#A8A8B2"
+            stroke="rgba(232,236,246,0.13)"
             strokeWidth={3.5}
             strokeLinecap="round"
-            opacity={0.45}
           />
           {t > 0.004 && (
             <path
@@ -179,15 +178,18 @@ export function Knob({
           )}
         </svg>
 
-        {/* 旋钮体 */}
+        {/* 旋钮体：深面 + 发丝边 + 顶部内高光 + 柔影 */}
         <motion.div
           initial={false}
           whileTap={disabled ? undefined : { scale: 0.94 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className="absolute rounded-full border-2 border-ink bg-card"
+          className="absolute rounded-full border border-ink/15"
           style={{
             inset: size * 0.17,
-            boxShadow: '2px 2px 0 #17171C',
+            background:
+              'radial-gradient(circle at 35% 25%, #232a3c 0%, #171b28 55%, #0f121b 100%)',
+            boxShadow:
+              '0 8px 16px -10px rgba(0,0,0,0.95), inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.45)',
           }}
         >
           {/* 指针 */}
@@ -195,19 +197,22 @@ export function Knob({
             className="absolute inset-0"
             style={{ transform: `rotate(${angle}deg)` }}
           >
-            <div className="absolute top-[8%] left-1/2 h-[32%] w-[3px] -translate-x-1/2 rounded-full bg-ink" />
+            <div
+              className="absolute top-[9%] left-1/2 h-[32%] w-[3px] -translate-x-1/2 rounded-full"
+              style={{ background: '#e8ecf6', boxShadow: '0 0 4px rgba(232,236,246,0.55)' }}
+            />
           </div>
-          {/* 中心荧光点 */}
+          {/* 中心信号点 */}
           <div
             className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{ background: color, boxShadow: `0 0 4px ${color}` }}
+            style={{ background: color, boxShadow: `0 0 6px ${color}` }}
           />
         </motion.div>
       </div>
 
       {label !== undefined && <span className="label-caps">{label}</span>}
       {showValue && (
-        <span className="text-sm font-bold text-ink tabular-nums">{display}</span>
+        <span className="font-mono text-sm font-bold text-ink tabular-nums">{display}</span>
       )}
     </div>
   );

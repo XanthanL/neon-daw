@@ -47,25 +47,30 @@ function WaveButtons({
             title={WAVE_LABELS[w]}
             aria-pressed={active}
             onClick={() => onChange(w)}
-            className={`flex h-9 w-10 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-ink transition-all select-none ${
-              active ? '-translate-y-0.5' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            className={`flex h-9 w-10 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border transition-colors select-none ${
+              active ? '' : 'border-ink/12 bg-ink/[0.03] text-fg-muted hover:border-ink/25 hover:text-ink'
             }`}
             style={
               active
-                ? { background: color, boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px ' + color + '90' }
+                ? {
+                    background: `color-mix(in srgb, ${color} 15%, transparent)`,
+                    borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+                    color,
+                    boxShadow: `0 0 16px -4px ${color}`,
+                  }
                 : undefined
             }
           >
             <svg viewBox="0 0 24 20" className="h-3.5 w-5" fill="none">
               <path
                 d={WAVE_PATHS[w]}
-                stroke="#17171C"
+                stroke="currentColor"
                 strokeWidth={2.4}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
-            <span className="text-[8px] font-black text-ink">{WAVE_LABELS[w]}</span>
+            <span className="text-[8px] font-black">{WAVE_LABELS[w]}</span>
           </button>
         );
       })}
@@ -103,12 +108,17 @@ function FilterTypeButtons({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(t.value)}
-            className={`h-8 w-10 cursor-pointer rounded-lg border-2 border-ink text-[10px] font-black text-ink transition-all select-none ${
-              active ? '-translate-y-0.5' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            className={`h-8 w-10 cursor-pointer rounded-lg border text-[10px] font-black transition-colors select-none ${
+              active ? '' : 'border-ink/12 bg-ink/[0.03] text-fg-muted hover:border-ink/25 hover:text-ink'
             }`}
             style={
               active
-                ? { background: color, boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px ' + color + '90' }
+                ? {
+                    background: `color-mix(in srgb, ${color} 15%, transparent)`,
+                    borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+                    color,
+                    boxShadow: `0 0 16px -4px ${color}`,
+                  }
                 : undefined
             }
           >
@@ -150,7 +160,7 @@ function EnvelopeCurve({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full rounded-lg border-2 border-ink bg-panel"
+      className="w-full rounded-lg border border-ink/10 bg-panel"
       aria-label={t.synth.adsr}
     >
       {/* 网格参考线 */}
@@ -161,8 +171,7 @@ function EnvelopeCurve({
           x2={W - PAD}
           y1={y(g)}
           y2={y(g)}
-          stroke="#17171C"
-          strokeOpacity={0.08}
+          stroke="rgba(232,236,246,0.12)"
           strokeWidth={1.5}
         />
       ))}
@@ -177,8 +186,8 @@ function EnvelopeCurve({
         style={{ filter: `drop-shadow(0 0 3px ${color})` }}
       />
       {/* 峰值与 sustain 标记点 */}
-      <circle cx={x(a)} cy={y(1)} r={2.6} fill="#17171C" />
-      <circle cx={x(a + d + HOLD)} cy={y(s)} r={2.6} fill="#17171C" />
+      <circle cx={x(a)} cy={y(1)} r={2.6} fill="#e8ecf6" />
+      <circle cx={x(a + d + HOLD)} cy={y(s)} r={2.6} fill="#e8ecf6" />
     </svg>
   );
 }
@@ -196,8 +205,8 @@ function Section({
 }) {
   return (
     <section
-      className="rounded-xl border-2 border-ink bg-card p-3"
-      style={{ boxShadow: '2px 2px 0 #17171C' }}
+      className="rounded-xl border border-ink/10 bg-ink/[0.025] p-3"
+      style={{ boxShadow: 'none' }}
     >
       <h4 className="label-caps mb-2.5">{title}</h4>
       {children}
@@ -255,12 +264,17 @@ function SourceModeButtons({
             aria-pressed={active}
             disabled={disabled}
             onClick={() => onChange(m.value)}
-            className={`h-8 cursor-pointer rounded-lg border-2 border-ink px-2.5 text-[10px] font-black text-ink transition-all select-none disabled:cursor-not-allowed disabled:opacity-35 ${
-              active ? '-translate-y-0.5' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            className={`h-8 cursor-pointer rounded-lg border px-2.5 text-[10px] font-black transition-colors select-none disabled:cursor-not-allowed disabled:opacity-35 ${
+              active ? '' : 'border-ink/12 bg-ink/[0.03] text-fg-muted hover:border-ink/25 hover:text-ink'
             }`}
             style={
               active
-                ? { background: color, boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px ' + color + '90' }
+                ? {
+                    background: `color-mix(in srgb, ${color} 15%, transparent)`,
+                    borderColor: `color-mix(in srgb, ${color} 65%, transparent)`,
+                    color,
+                    boxShadow: `0 0 16px -4px ${color}`,
+                  }
                 : undefined
             }
           >
@@ -289,8 +303,8 @@ export function SynthPanel({ channel }: { channel: Channel }) {
     <div className="flex min-w-0 flex-1 flex-wrap content-start gap-3 overflow-y-auto pr-1">
       {/* ---------- SOURCE（采样 / 合成器 / 叠加） ---------- */}
       <div
-        className="flex w-full flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-bg-warm/70 px-3 py-2"
-        style={{ boxShadow: '2px 2px 0 #17171C' }}
+        className="flex w-full flex-wrap items-center gap-2 rounded-xl border border-ink/10 bg-ink/[0.03] px-3 py-2"
+        style={{ boxShadow: 'none' }}
       >
         <span className="label-caps">{t.synth.source}</span>
         <SourceModeButtons

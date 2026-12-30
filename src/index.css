@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
 /* ============================================================
-   三明治法则 Design Tokens
-   底层（冷白高级感） / 中层（粗黑卡通描边+硬阴影） / 顶层（荧光高光 ≤10%）
+   Neon Deck · 暗场霓虹仪表台 Design Tokens
+   底层（近黑石墨 + 细网格 + 环境光） / 中层（发丝线面板 + 柔影） / 顶层（信号色 ≤10%：描边、辉光、指示）
+   旧「三明治」token 名称全部保留，值整体翻到暗场，组件按语义自动换肤。
    ============================================================ */
 @theme {
-  /* ---- 底层 · 大面积高级感 ---- */
-  --color-bg: #f1f0f7; /* 冷紫白页面底 */
-  --color-bg-warm: #fafaf8; /* 米白 */
-  --color-card: #ffffff; /* 纯白卡片 */
-  --color-panel: #f5f5f4; /* 浅灰面板 */
+  /* ---- 底层 · 大面 ---- */
+  --color-bg: #07080c; /* 页面底（近黑冷蓝） */
+  --color-bg-warm: #0c0e15; /* 抬升的 chrome 面：顶栏 / 侧栏 / 状态栏 / 浮层 */
+  --color-card: #111420; /* 卡片 / 面板 */
+  --color-panel: #171b28; /* 槽 / 输入 / 未点亮格 */
 
   /* ---- 中层 · 轮廓 ---- */
-  --color-ink: #17171c; /* 黑描边 / 主文字 */
+  --color-ink: #e8ecf6; /* 主文字 + 发丝线基色（配 /8 ~ /25 透明度当描边） */
 
   /* ---- 文字三级 ---- */
-  --color-fg: #17171c; /* 主 */
-  --color-fg-muted: #6e6e78; /* 次 */
-  --color-fg-faint: #a8a8b2; /* 弱 */
+  --color-fg: #eef1f9;
+  --color-fg-muted: #96a0b5;
+  --color-fg-faint: #5a6278;
 
-  /* ---- 顶层 · 荧光高光（小面积 ≤10%） ---- */
+  /* ---- 顶层 · 信号色（小面积 ≤10%） ---- */
   --color-neon-cyan: #00e5ff;
   --color-neon-pink: #ff3dbe;
   --color-neon-yellow: #ffe600;
@@ -35,20 +36,22 @@
   --color-ch-orange: #ff9f1c;
   --color-ch-magenta: #ff5ca8;
 
-  /* ---- 硬阴影（不模糊的贴纸阴影） ---- */
-  --shadow-hard: 3px 3px 0 #17171c;
-  --shadow-hard-lg: 5px 5px 0 #17171c;
-  --shadow-hard-sm: 1px 1px 0 #17171c;
+  /* ---- 阴影：柔暗影（贴纸硬阴影退役） ---- */
+  --shadow-hard: 0 18px 40px -26px rgba(0, 0, 0, 0.95), 0 2px 10px -6px rgba(0, 0, 0, 0.8);
+  --shadow-hard-lg: 0 30px 64px -34px rgba(0, 0, 0, 1), 0 4px 14px -8px rgba(0, 0, 0, 0.85);
+  --shadow-hard-sm: 0 8px 18px -14px rgba(0, 0, 0, 0.95);
 
-  /* ---- 荧光辉光 ---- */
-  --shadow-glow-cyan: 0 0 10px rgba(0, 229, 255, 0.65);
-  --shadow-glow-pink: 0 0 10px rgba(255, 61, 190, 0.65);
-  --shadow-glow-yellow: 0 0 10px rgba(255, 230, 0, 0.65);
-  --shadow-glow-green: 0 0 10px rgba(57, 255, 136, 0.65);
+  /* ---- 荧光辉光（信号光） ---- */
+  --shadow-glow-cyan: 0 0 0 1px rgba(0, 229, 255, 0.32), 0 0 18px -2px rgba(0, 229, 255, 0.5);
+  --shadow-glow-pink: 0 0 0 1px rgba(255, 61, 190, 0.32), 0 0 18px -2px rgba(255, 61, 190, 0.5);
+  --shadow-glow-yellow: 0 0 0 1px rgba(255, 230, 0, 0.32), 0 0 18px -2px rgba(255, 230, 0, 0.5);
+  --shadow-glow-green: 0 0 0 1px rgba(57, 255, 136, 0.32), 0 0 18px -2px rgba(57, 255, 136, 0.5);
 
   /* ---- 字体 ---- */
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "PingFang SC",
     "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas,
+    "Liberation Mono", monospace;
 
   /* ---- spring 弹跳动效曲线 ---- */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -57,18 +60,21 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    /* 冷紫白底 + 极淡点阵纹理（纸感） */
+    /* 近黑冷蓝底 + 两团极淡环境光 + 44px 发丝网格（工作台台面） */
     background-color: var(--color-bg);
-    background-image: radial-gradient(
-      rgba(23, 23, 28, 0.055) 1px,
-      transparent 1.2px
-    );
-    background-size: 22px 22px;
+    background-image:
+      radial-gradient(64rem 40rem at 84% -12%, rgba(0, 229, 255, 0.075), transparent 62%),
+      radial-gradient(56rem 36rem at 2% 112%, rgba(167, 139, 250, 0.07), transparent 64%),
+      linear-gradient(to right, rgba(232, 236, 246, 0.026) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(232, 236, 246, 0.026) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
+    background-attachment: fixed;
     color: var(--color-fg);
     min-height: 100vh;
     margin: 0;
@@ -95,10 +101,9 @@
     background: rgba(0, 229, 255, 0.35);
   }
 
-  /* 全站统一滚动条（三明治画风）：亮轨 + 圆头墨色药丸，悬停荧光青，横竖一致。
+  /* 全站统一滚动条（暗场）：暗轨 + 亮色细药丸，悬停荧光青，横竖一致。
      坑：元素一旦带上 scrollbar-width / scrollbar-color，Chrome 就整套忽略
-     ::-webkit-scrollbar 伪元素样式（实测只剩 12px 系统细条），所以标准属性
-     只写进 Firefox 专用的 @supports 分支，其余浏览器交给伪元素画。 */
+     ::-webkit-scrollbar 伪元素样式，所以标准属性只写进 Firefox 专用的 @supports 分支。 */
   ::-webkit-scrollbar {
     width: 12px;
     height: 12px;
@@ -107,11 +112,11 @@
     display: none;
   }
   ::-webkit-scrollbar-track {
-    background: rgba(23, 23, 28, 0.08);
+    background: rgba(232, 236, 246, 0.04);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(23, 23, 28, 0.85);
+    background: rgba(232, 236, 246, 0.2);
     border: 3px solid transparent;
     border-radius: 999px;
     background-clip: padding-box;
@@ -126,46 +131,86 @@
   @supports (-moz-images-in-menus: 0) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: rgba(23, 23, 28, 0.72) rgba(23, 23, 28, 0.08);
+      scrollbar-color: rgba(232, 236, 246, 0.24) rgba(232, 236, 246, 0.05);
     }
   }
 }
 
 @layer components {
-  /* 三明治贴纸卡片：白底 + 黑描边 + 硬阴影 */
+  /* 暗场面板：卡片面 + 发丝边 + 柔影 + 顶部一线内高光 */
   .card-sandwich {
-    @apply rounded-2xl border-2 border-ink bg-card;
-    box-shadow: var(--shadow-hard);
+    @apply rounded-2xl border border-ink/10 bg-card;
+    box-shadow:
+      inset 0 1px 0 rgba(232, 236, 246, 0.06),
+      var(--shadow-hard);
   }
 
-  /* 小型贴纸（胶囊/标签） */
+  /* 小型胶囊面板（标签 / 小窗） */
   .sticker-sandwich {
-    @apply rounded-xl border-2 border-ink bg-card;
+    @apply rounded-xl border border-ink/15 bg-card;
     box-shadow: var(--shadow-hard-sm);
   }
 
-  /* 小型大写宽字距标签 */
+  /* 小型大写宽字距标签（仪表读数标签） */
   .label-caps {
-    @apply text-xs font-semibold tracking-widest text-fg-muted uppercase;
+    @apply text-[11px] font-semibold tracking-[0.14em] text-fg-muted uppercase;
   }
 
-  /* 荧光激活态贴纸（小面积高光专用） */
+  /* 信号态胶囊（小面积高光） */
   .sticker-neon {
-    @apply rounded-xl border-2 border-ink;
+    @apply rounded-xl border border-neon-cyan/60;
     box-shadow:
-      var(--shadow-hard-sm),
-      var(--shadow-glow-cyan);
+      0 0 0 1px rgba(0, 229, 255, 0.16),
+      0 0 18px -2px rgba(0, 229, 255, 0.45);
   }
+}
+
+/* ============================================================
+   暗场语言全局收口：旧组件的 2px「粗黑描边」统一降为 1px 发丝线
+   （写在 layer 之外，优先级高于 Tailwind utilities；只匹配带 ink/white 的颜色类）
+   ============================================================ */
+/* 精确匹配裸 border-ink 的旧组件：同时把发丝线压到 12% 墨色（带 /nn 透明度的写法不动颜色） */
+[class~="border-2"][class~="border-ink"],
+[class~="border-2"][class~="border-white"] {
+  border-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[class~="border-b-2"][class~="border-ink"] {
+  border-bottom-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[class~="border-t-2"][class~="border-ink"] {
+  border-top-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[class~="border-l-2"][class~="border-ink"] {
+  border-left-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[class~="border-r-2"][class~="border-ink"] {
+  border-right-color: color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+[class~="border-2"][class*="border-ink"],
+[class~="border-2"][class*="border-white"] {
+  border-width: 1px;
+}
+[class~="border-b-2"][class*="border-ink"] {
+  border-bottom-width: 1px;
+}
+[class~="border-t-2"][class*="border-ink"] {
+  border-top-width: 1px;
+}
+[class~="border-l-2"][class*="border-ink"] {
+  border-left-width: 1px;
+}
+[class~="border-r-2"][class*="border-ink"] {
+  border-right-width: 1px;
 }
 
 /* ============================================================
    步进音序器 / 钢琴卷帘 · 播放联动动效
    ============================================================ */
 
-/* 步进格播放瞬闪（荧光爆闪：亮度冲高回落） */
+/* 步进格播放瞬闪（信号爆闪：亮度冲高回落） */
 @keyframes step-flash {
   0% {
-    filter: brightness(2.3) saturate(1.5);
+    filter: brightness(1.85) saturate(1.35);
   }
   100% {
     filter: brightness(1) saturate(1);
@@ -178,29 +223,27 @@
 /* 播放列高亮（列扫过瞬亮渐隐） */
 @keyframes play-col-flash {
   0% {
-    background-color: rgba(0, 229, 255, 0.3);
+    background-color: rgba(0, 229, 255, 0.26);
   }
   100% {
-    background-color: rgba(0, 229, 255, 0.08);
+    background-color: rgba(0, 229, 255, 0.07);
   }
 }
 .play-col {
-  background-color: rgba(0, 229, 255, 0.08);
+  background-color: rgba(0, 229, 255, 0.07);
   animation: play-col-flash 200ms ease-out;
 }
 
-/* 音符命中发光（荧光青 box-shadow 爆闪，动画期间覆盖内联阴影） */
+/* 音符命中发光（荧光青 glow 爆闪，动画期间覆盖内联阴影） */
 @keyframes note-hit {
   0% {
     box-shadow:
-      1.5px 1.5px 0 #17171c,
-      0 0 4px rgba(0, 229, 255, 1),
-      0 0 14px rgba(0, 229, 255, 0.95);
-    filter: brightness(1.9);
+      0 0 6px rgba(0, 229, 255, 1),
+      0 0 16px rgba(0, 229, 255, 0.85);
+    filter: brightness(1.7);
   }
   100% {
     box-shadow:
-      1.5px 1.5px 0 #17171c,
       0 0 0 rgba(0, 229, 255, 0);
     filter: brightness(1);
   }
@@ -222,7 +265,7 @@
   animation: progress-slide 1.05s ease-in-out infinite alternate;
 }
 
-/* Pattern 条等横向滚动容器：滚动条走全局三明治主题；上下各留白，
+/* Pattern 条等横向滚动容器：滚动条走全局主题；上下各留白，
    因为 overflow-x:auto 会让 overflow-y 也变 auto（隐式裁剪），
    胶囊 hover 上浮时若不预留顶部空间，顶边会被裁掉 */
 .hscroll {
@@ -265,5 +308,15 @@
 @media (hover: none) {
   .group\/tip > [role='tooltip'] {
     display: none;
+  }
+}
+
+/* 降低动态偏好：关闭循环/闪烁类装饰动画（播放明确由用户触发，保留） */
+@media (prefers-reduced-motion: reduce) {
+  .step-flash,
+  .note-hit,
+  .play-col,
+  .progress-indeterminate {
+    animation: none;
   }
 }

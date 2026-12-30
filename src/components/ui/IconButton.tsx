@@ -7,9 +7,9 @@ export interface IconButtonProps {
   /** aria-label 与默认 tooltip 文案 */
   label: string;
   onClick?: () => void;
-  /** 激活态：荧光填充 + 黑描边 + 辉光 */
+  /** 激活态：信号色描边 + 淡填充 + 辉光 */
   active?: boolean;
-  /** 激活荧光色（CSS color） */
+  /** 激活信号色（CSS color） */
   activeColor?: string;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
@@ -23,13 +23,15 @@ const sizeClasses = {
   lg: 'h-12 w-12 [&>svg]:h-6 [&>svg]:w-6',
 } as const;
 
-const INK = '#17171C';
-const SPRING = { type: 'spring', stiffness: 300, damping: 20 } as const;
+const SPRING = { type: 'spring', stiffness: 340, damping: 24 } as const;
+
+/** 由信号色派生不同透明度的同色（color-mix，现代浏览器原生支持） */
+const alpha = (color: string, pct: number) =>
+  `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 
 /**
- * 三明治法则图标按钮：
- * 白底 + 2px 黑描边 + 硬阴影（3px 3px 0 不模糊）
- * 按压物理：按下位移 (2,2) 且阴影缩至 1px 1px 贴合，释放 spring 回弹
+ * 暗场仪表按钮：
+ * 深面 + 1px 发丝边；激活 = 信号色淡填充 + 信号色描边 + 外发光；按压缩小回弹
  */
 export function IconButton({
   children,
@@ -42,16 +44,31 @@ export function IconButton({
   tooltipSide = 'top',
   className = '',
 }: IconButtonProps) {
-  const glow = `color-mix(in srgb, ${activeColor} 65%, transparent)`;
-  const restShadow = active
-    ? `${INK} 3px 3px 0, ${glow} 0 0 10px`
-    : `${INK} 3px 3px 0`;
-  const hoverShadow = active
-    ? `${INK} 5px 5px 0, ${glow} 0 0 12px`
-    : `${INK} 5px 5px 0`;
-  const tapShadow = active
-    ? `${INK} 1px 1px 0, ${glow} 0 0 8px`
-    : `${INK} 1px 1px 0`;
+  const restStyle = active
+    ? {
+        backgroundColor: alpha(activeColor, 14),
+        borderColor: alpha(activeColor, 70),
+        color: activeColor,
+        boxShadow: `0 0 18px -4px ${alpha(activeColor, 55)}, inset 0 1px 0 rgba(255,255,255,0.06)`,
+      }
+    : {
+        backgroundColor: 'rgba(232,236,246,0.045)',
+        borderColor: 'rgba(232,236,246,0.12)',
+        color: 'rgba(232,236,246,0.82)',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+      };
+
+  const hoverStyle = active
+    ? {
+        backgroundColor: alpha(activeColor, 20),
+        borderColor: alpha(activeColor, 88),
+        boxShadow: `0 0 24px -4px ${alpha(activeColor, 70)}, inset 0 1px 0 rgba(255,255,255,0.08)`,
+      }
+    : {
+        backgroundColor: 'rgba(232,236,246,0.09)',
+        borderColor: 'rgba(232,236,246,0.24)',
+        color: '#e8ecf6',
+      };
 
   return (
     <Tooltip content={label} side={tooltipSide} enabled={!disabled} className="shrink-0">
@@ -62,17 +79,13 @@ export function IconButton({
         disabled={disabled}
         onClick={onClick}
         initial={false}
-        style={{ boxShadow: restShadow, backgroundColor: active ? activeColor : '#FFFFFF' }}
-        whileHover={disabled ? undefined : { y: -2, boxShadow: hoverShadow }}
-        whileTap={
-          disabled
-            ? undefined
-            : { x: 2, y: 2, boxShadow: tapShadow, transition: { duration: 0.06 } }
-        }
+        style={restStyle}
+        whileHover={disabled ? undefined : hoverStyle}
+        whileTap={disabled ? undefined : { scale: 0.93, transition: { duration: 0.06 } }}
         transition={SPRING}
         className={`${sizeClasses[size]} ${
           disabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
-        } inline-flex items-center justify-center rounded-xl border-2 border-ink text-ink transition-colors select-none active:cursor-grabbing ${className}`}
+        } inline-flex items-center justify-center rounded-xl border transition-colors select-none active:cursor-grabbing ${className}`}
       >
         {children}
       </motion.button>

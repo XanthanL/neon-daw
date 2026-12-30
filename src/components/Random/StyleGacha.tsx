@@ -48,7 +48,7 @@ function GrooveCells({ style }: { style: StyleDef }) {
           key={i}
           className="rounded-[2px]"
           style={{
-            background: c ? c.color : 'rgba(23,23,28,0.09)',
+            background: c ? c.color : 'rgba(232,236,246,0.09)',
             opacity: c ? (c.accent ? 1 : 0.5) : 1,
           }}
         />
@@ -72,18 +72,21 @@ function StyleCard({
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex cursor-pointer flex-col gap-1.5 rounded-xl border-2 border-ink p-2 text-left select-none transition-all ${
+      className={`flex cursor-pointer flex-col gap-1.5 rounded-xl border p-2 text-left select-none transition-all ${
         selected
-          ? 'bg-neon-cyan shadow-[1.5px_1.5px_0_#17171C,0_0_10px_rgba(0,229,255,0.5)]'
-          : 'bg-card shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0 active:shadow-none'
+          ? 'border-neon-cyan/60 bg-neon-cyan/[0.07] shadow-[0_0_18px_-6px_rgba(0,229,255,0.55)]'
+          : 'border-ink/10 bg-card hover:-translate-y-0.5 hover:border-ink/25 active:translate-y-0'
       }`}
     >
       <div className="flex items-center gap-2">
         <span
-          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-ink"
-          style={{ background: style.color, boxShadow: selected ? undefined : '1.5px 1.5px 0 #17171C' }}
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-ink/15"
+          style={{
+            background: style.color,
+            boxShadow: selected ? `0 0 14px -4px ${style.color}` : undefined,
+          }}
         >
-          <Icon className="h-4 w-4 text-ink" strokeWidth={2.4} />
+          <Icon className="h-4 w-4 text-bg" strokeWidth={2.4} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] leading-tight font-extrabold text-ink">
@@ -132,7 +135,7 @@ export function StyleGacha({
           type="button"
           aria-label={t.random.shuffleStyle}
           onClick={shuffle}
-          className="ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border-2 border-ink bg-card px-2.5 text-[11px] font-black text-ink shadow-hard-sm transition-all hover:-translate-y-0.5 active:translate-y-0 active:shadow-none"
+          className="ml-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 bg-ink/5 px-2.5 text-[11px] font-black text-fg-muted transition-all hover:border-ink/25 hover:bg-ink/10 hover:text-ink active:scale-[0.97]"
         >
           <Dices className="h-4 w-4" strokeWidth={2.6} />
           {t.random.shuffleStyle}
@@ -155,7 +158,7 @@ export function StyleGacha({
         key={style.id}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col gap-2 rounded-xl border-2 border-ink bg-bg-warm p-3 shadow-hard-sm"
+        className="flex flex-col gap-2 rounded-xl border border-ink/10 bg-bg-warm p-3 shadow-hard-sm"
       >
         <div className="flex flex-wrap items-baseline gap-x-2">
           <span className="label-caps">{t.random.styleBpm}</span>
@@ -171,7 +174,7 @@ export function StyleGacha({
           {style.roles.map((r) => (
             <span
               key={r.role}
-              className="rounded-full border border-ink/50 bg-white/70 px-2 py-0.5 text-[11px] font-bold text-ink"
+              className="rounded-full border border-ink/15 bg-ink/5 px-2 py-0.5 text-[11px] font-bold text-ink"
             >
               {ROLE_LABEL[r.role]}
             </span>
@@ -181,7 +184,7 @@ export function StyleGacha({
           {style.form.map((f, i) => (
             <span
               key={`${f.kind}-${i}`}
-              className="rounded-lg border border-ink/50 bg-neon-cyan/20 px-2 py-0.5 text-[11px] font-black text-ink tabular-nums"
+              className="rounded-lg border border-neon-cyan/25 bg-neon-cyan/[0.08] px-2 py-0.5 text-[11px] font-black text-neon-cyan tabular-nums"
             >
               {f.kind} {f.bars * f.repeat}b
             </span>

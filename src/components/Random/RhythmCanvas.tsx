@@ -18,7 +18,6 @@ import {
   type RhythmPhase,
 } from './useRhythmRun';
 
-const INK = '#17171C';
 const F_SMALL = '800 10px system-ui, sans-serif';
 const F_HUD = '800 13px system-ui, sans-serif';
 const F_COMBO = '900 26px system-ui, sans-serif';
@@ -199,7 +198,7 @@ export function RhythmCanvas({
       const pxPerStep = geo.pxPerStep;
 
       /* 轨道底 + 拍/小节格 */
-      ctx.fillStyle = 'rgba(23,23,28,0.035)';
+      ctx.fillStyle = 'rgba(232,236,246,0.035)';
       ctx.fillRect(PAD_X, top, w - PAD_X * 2, hitY - top);
       const from = Math.max(0, Math.floor(g.pos - (hitY - top) / pxPerStep));
       const to = Math.min(totalSteps, Math.ceil(g.pos) + 1);
@@ -208,10 +207,10 @@ export function RhythmCanvas({
         if (!bar && s % 4 !== 0) continue;
         const y = hitY - (s - g.pos) * pxPerStep;
         if (y < top || y > hitY) continue;
-        ctx.fillStyle = bar ? 'rgba(23,23,28,0.16)' : 'rgba(23,23,28,0.07)';
+        ctx.fillStyle = bar ? 'rgba(232,236,246,0.16)' : 'rgba(232,236,246,0.07)';
         ctx.fillRect(PAD_X, y - 1, w - PAD_X * 2, bar ? 2 : 1);
       }
-      ctx.fillStyle = 'rgba(23,23,28,0.12)';
+      ctx.fillStyle = 'rgba(232,236,246,0.12)';
       for (let l = 1; l < LANES; l++) ctx.fillRect(laneX[l] - 1, top, 1, hitY - top);
 
       /* 击打余辉 */
@@ -247,15 +246,15 @@ export function RhythmCanvas({
         rr(x, y, nw, nh, 7);
         ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(23,23,28,0.8)';
+        ctx.strokeStyle = 'rgba(232,236,246,0.8)';
         ctx.lineWidth = 1.4;
         ctx.stroke();
       }
 
       /* 判定线：ink 实线 + 硬阴影 */
-      ctx.fillStyle = 'rgba(23,23,28,0.18)';
+      ctx.fillStyle = 'rgba(232,236,246,0.18)';
       ctx.fillRect(4, hitY + 3, w - 8, 3);
-      ctx.strokeStyle = INK;
+      ctx.strokeStyle = 'rgba(232,236,246,0.85)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(4, hitY);
@@ -285,7 +284,7 @@ export function RhythmCanvas({
           }
         }
         ctx.fillStyle = JUDGE_COLOR[fx.tier];
-        ctx.strokeStyle = 'rgba(23,23,28,0.85)';
+        ctx.strokeStyle = 'rgba(232,236,246,0.85)';
         ctx.lineWidth = 2.5;
         ctx.textAlign = 'center';
         ctx.font = F_POPUP[Math.min(7, Math.floor((1 - k) * 8))];
@@ -297,11 +296,11 @@ export function RhythmCanvas({
 
       /* 顶部三明治导轨 + 段落刻度 */
       const marks = marksRef.current;
-      ctx.fillStyle = 'rgba(23,23,28,0.12)';
+      ctx.fillStyle = 'rgba(232,236,246,0.12)';
       ctx.fillRect(0, 0, w, RAIL_H);
       ctx.fillStyle = '#00E5FF';
       ctx.fillRect(0, 0, (w * Math.min(g.pos, totalSteps)) / totalSteps, RAIL_H);
-      ctx.fillStyle = 'rgba(23,23,28,0.5)';
+      ctx.fillStyle = 'rgba(232,236,246,0.5)';
       for (let i = 1; i < marks.length; i++) ctx.fillRect(marks[i] * w, 0, 1.5, RAIL_H);
 
       /* HUD */
@@ -309,7 +308,7 @@ export function RhythmCanvas({
         hud.score = g.score;
         hud.scoreText = String(g.score).padStart(6, '0');
       }
-      ctx.fillStyle = 'rgba(23,23,28,0.85)';
+      ctx.fillStyle = 'rgba(232,236,246,0.85)';
       ctx.font = F_HUD;
       ctx.textAlign = 'left';
       ctx.fillText(hud.scoreText, 8, top - 2);
@@ -324,7 +323,7 @@ export function RhythmCanvas({
         ctx.translate(w / 2, top + (hitY - top) * 0.34);
         ctx.scale(pop, pop);
         ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(23,23,28,0.72)';
+        ctx.fillStyle = 'rgba(232,236,246,0.72)';
         ctx.font = F_COMBO;
         ctx.fillText(hud.comboText, 0, 0);
         ctx.font = F_SMALL;
@@ -356,7 +355,7 @@ export function RhythmCanvas({
       }
       ctx.globalAlpha = 1;
       if (phaseRef.current !== 'idle') return;
-      ctx.fillStyle = 'rgba(23,23,28,0.55)';
+      ctx.fillStyle = 'rgba(232,236,246,0.55)';
       ctx.font = F_HINT;
       ctx.textAlign = 'center';
       const texts = textsRef.current;

@@ -183,12 +183,12 @@ export function Song() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 工具栏 */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-ink/10 bg-bg-warm/60 px-3 py-2 md:px-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-ink/10 bg-bg-warm/60 px-3 py-2 md:px-4">
         <span className="label-caps">{tx.song.paint}</span>
         <select
           value={paintPatternId}
           onChange={(e) => setCurrentPatternId(e.target.value)}
-          className="max-w-[52vw] rounded-lg border-2 border-ink bg-card px-2 py-1.5 text-xs font-bold text-ink shadow-hard-sm md:max-w-none md:py-1"
+          className="max-w-[52vw] rounded-lg border border-ink/12 bg-card px-2 py-1.5 text-xs font-bold text-ink md:max-w-none md:py-1"
         >
           {patterns.map((p) => (
             <option key={p.id} value={p.id}>
@@ -213,8 +213,8 @@ export function Song() {
                 removeClip(selectedClip.trackId, selectedClip.clipId);
                 setSelectedClip(null);
               }}
-              className="flex h-9 cursor-pointer items-center gap-1 rounded-lg border-2 border-ink bg-neon-pink px-2.5 text-[11px] font-extrabold text-ink transition-all active:-translate-y-0.5"
-              style={{ boxShadow: '1.5px 1.5px 0 #17171C' }}
+              className="flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-neon-pink/60 bg-neon-pink/15 px-2.5 text-[11px] font-extrabold text-neon-pink transition-all active:scale-95"
+              style={{ boxShadow: 'none' }}
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={2.8} />
               {tx.common.delete}
@@ -343,7 +343,7 @@ export function Song() {
                         e.stopPropagation();
                         setSelectedClip({ trackId: t.id, clipId: c.id });
                       }}
-                      className={`group absolute top-1 flex cursor-grab touch-none items-center gap-1 overflow-hidden rounded-md border-2 border-ink px-1.5 py-0.5 active:cursor-grabbing ${
+                      className={`group absolute top-1 flex cursor-grab touch-none items-center gap-1 overflow-hidden rounded-md border border-black/30 px-1.5 py-0.5 active:cursor-grabbing ${
                         isSel ? 'ring-2 ring-ink' : ''
                       }`}
                       style={{
@@ -352,11 +352,11 @@ export function Song() {
                         width: barsLen * BAR_W - 4,
                         height: ROW_H - 8,
                         background: color,
-                        boxShadow: `1.5px 1.5px 0 #17171C, 0 0 8px ${color}80`,
+                        boxShadow: `0 0 8px ${color}80`,
                       }}
                       title={tx.song.clipTitle(pat?.name ?? c.patternId, c.startBar + 1)}
                     >
-                      <span className="truncate text-[10px] font-black text-ink">
+                      <span className="truncate text-[10px] font-black text-bg">
                         {pat?.name ?? 'Pattern'}
                       </span>
                       {/* 悬停操作 */}
@@ -368,7 +368,7 @@ export function Song() {
                             e.stopPropagation();
                             copyClip(t.id, c.id);
                           }}
-                          className="rounded border-2 border-ink bg-white p-0.5 text-ink"
+                          className="rounded border border-ink/20 bg-bg p-0.5 text-ink"
                         >
                           <Copy className="h-2.5 w-2.5" strokeWidth={3} />
                         </button>
@@ -380,7 +380,7 @@ export function Song() {
                             removeClip(t.id, c.id);
                             setSelectedClip(null);
                           }}
-                          className="rounded border-2 border-ink bg-white p-0.5 text-neon-pink"
+                          className="rounded border border-ink/20 bg-bg p-0.5 text-neon-pink"
                         >
                           <Trash2 className="h-2.5 w-2.5" strokeWidth={3} />
                         </button>

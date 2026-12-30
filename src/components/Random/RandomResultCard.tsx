@@ -29,10 +29,10 @@ export function RandomResultCard({ info }: { info: GeneratedInfo }) {
       {/* 风格徽标 */}
       <div className="flex items-center gap-3">
         <span
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink"
-          style={{ background: info.color, boxShadow: `2px 2px 0 #17171C, 0 0 14px ${info.color}80` }}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/15"
+          style={{ background: info.color, boxShadow: `0 0 16px -4px ${info.color}` }}
         >
-          <StyleIcon className="h-6 w-6 text-ink" strokeWidth={2.4} />
+          <StyleIcon className="h-6 w-6 text-bg" strokeWidth={2.4} />
         </span>
         <div className="min-w-0">
           <h3 className="text-lg leading-tight font-extrabold text-ink">{info.styleNameZh}</h3>
@@ -57,7 +57,7 @@ export function RandomResultCard({ info }: { info: GeneratedInfo }) {
           {info.roles.map((r) => (
             <span
               key={r.role}
-              className="rounded-full border border-ink/50 bg-white/70 px-2 py-0.5 text-[11px] font-bold text-ink"
+              className="rounded-full border border-ink/15 bg-ink/5 px-2 py-0.5 text-[11px] font-bold text-ink"
             >
               {r.label} · {r.preset}
             </span>
@@ -72,7 +72,7 @@ export function RandomResultCard({ info }: { info: GeneratedInfo }) {
           {info.sections.map((s, i) => (
             <span
               key={`${s.name}-${i}`}
-              className="rounded-lg border border-ink/50 bg-neon-cyan/20 px-2 py-0.5 text-[11px] font-black text-ink tabular-nums"
+              className="rounded-lg border border-neon-cyan/25 bg-neon-cyan/[0.08] px-2 py-0.5 text-[11px] font-black text-neon-cyan tabular-nums"
             >
               {s.name} ×{s.bars}b
             </span>

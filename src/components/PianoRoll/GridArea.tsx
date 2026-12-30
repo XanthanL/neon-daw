@@ -20,7 +20,6 @@ import { useLongPress } from '../ui/useLongPress';
 import { MIN_LEN, PITCH_MAX, PITCH_MIN, ROW_H, isBlackKey } from './constants';
 import type { ChannelInfo } from './constants';
 
-const INK = '#17171C';
 const clamp = (min: number, max: number, v: number) =>
   Math.min(max, Math.max(min, v));
 
@@ -52,16 +51,16 @@ const NoteView = memo(function NoteView({
     <div
       data-note
       data-id={id}
-      className={`absolute z-10 cursor-grab touch-none rounded-[5px] border-2 border-ink ${hit ? 'note-hit' : ''}`}
+      className={`absolute z-10 cursor-grab touch-none rounded-[5px] border border-black/40 ${hit ? 'note-hit' : ''}`}
       style={{
         left,
         top,
         width: Math.max(5, width),
         height: ROW_H - 3,
-        background: `color-mix(in srgb, ${color} ${pct}%, #ffffff)`,
+        background: `color-mix(in srgb, ${color} ${pct}%, #0b0e16)`,
         boxShadow: selected
-          ? `1.5px 1.5px 0 ${INK}, 0 0 8px ${color}`
-          : `1.5px 1.5px 0 rgba(23,23,28,0.85)`,
+          ? `0 0 12px -1px ${color}, inset 0 0 0 1px rgba(255,255,255,0.65)`
+          : `inset 0 1px 0 rgba(255,255,255,0.18)`,
       }}
     />
   );
@@ -440,12 +439,12 @@ export function GridArea({
                 top: r * ROW_H,
                 height: ROW_H,
                 background: isBlackKey(midi)
-                  ? 'rgba(23,23,28,0.05)'
+                  ? 'rgba(232,236,246,0.05)'
                   : undefined,
                 boxShadow:
                   midi % 12 === 0
-                    ? 'inset 0 -2px 0 rgba(23,23,28,0.28)'
-                    : 'inset 0 -1px 0 rgba(23,23,28,0.08)',
+                    ? 'inset 0 -2px 0 rgba(232,236,246,0.28)'
+                    : 'inset 0 -1px 0 rgba(232,236,246,0.08)',
               }}
             />
           );
@@ -456,7 +455,7 @@ export function GridArea({
       <div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          backgroundImage: `repeating-linear-gradient(90deg, rgba(23,23,28,0.22) 0 1px, transparent 1px ${stepW * 4}px), repeating-linear-gradient(90deg, rgba(23,23,28,0.09) 0 1px, transparent 1px ${stepW}px)`,
+          backgroundImage: `repeating-linear-gradient(90deg, rgba(232,236,246,0.22) 0 1px, transparent 1px ${stepW * 4}px), repeating-linear-gradient(90deg, rgba(232,236,246,0.09) 0 1px, transparent 1px ${stepW}px)`,
         }}
       />
       {/* 小节分割线（粗） */}
@@ -498,13 +497,13 @@ export function GridArea({
       {/* 创建拖拽中的幽灵音符 */}
       {ghost && (
         <div
-          className="pointer-events-none absolute z-10 rounded-[5px] border-2 border-dashed border-ink"
+          className="pointer-events-none absolute z-10 rounded-[5px] border border-dashed border-ink/60"
           style={{
             left: ghost.startStep * stepW,
             top: (PITCH_MAX - ghost.pitch) * ROW_H + 1.5,
             width: Math.max(5, ghost.lengthSteps * stepW - 2),
             height: ROW_H - 3,
-            background: `color-mix(in srgb, ${ghostColor} 55%, #ffffff)`,
+            background: `color-mix(in srgb, ${ghostColor} 55%, #0b0e16)`,
           }}
         />
       )}

@@ -77,7 +77,7 @@ function VirtualKeyboard({ channelId, color }: { channelId: string; color: strin
               : undefined
           }
         >
-          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-black text-ink/40">
+          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[8px] font-black text-[#0b0d14]/50">
             {noteName(m)}
           </span>
         </button>
@@ -103,7 +103,7 @@ function VirtualKeyboard({ channelId, color }: { channelId: string; color: strin
             onPointerLeave={(e) => {
               if (e.buttons) release(m);
             }}
-            className="absolute top-0 z-10 h-[60%] rounded-b-md border-2 border-ink bg-ink transition-transform active:translate-y-0.5"
+            className="absolute top-0 z-10 h-[60%] rounded-b-md border border-white/10 bg-[#07090f] shadow-[0_4px_10px_-2px_rgba(0,0,0,0.8)] transition-transform active:translate-y-0.5"
             style={{
               left: `${leftPct}%`,
               width: `${wPct}%`,
@@ -172,7 +172,7 @@ function PresetBrowser({
                     applyPreset(p);
                     audition(cat.id);
                   }}
-                  className="group flex flex-col items-start rounded-lg border-2 border-ink bg-card px-2.5 py-1.5 text-left transition-all shadow-hard-sm hover:-translate-y-0.5"
+                  className="group flex flex-col items-start rounded-lg border border-ink/10 bg-ink/[0.03] px-2.5 py-1.5 text-left transition-colors hover:border-ink/25 hover:bg-ink/[0.07]"
                 >
                   <span className="text-xs font-extrabold text-ink">{p.name}</span>
                   {lang === 'zh' && (
@@ -234,18 +234,23 @@ export function Synth() {
                 key={c.id}
                 type="button"
                 onClick={() => pickChannel(c.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-extrabold transition-all select-none ${
-                  on ? '-translate-y-0.5' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold transition-colors select-none ${
+                  on ? '' : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
                 }`}
                 style={
                   on
-                    ? { background: c.color, boxShadow: `1.5px 1.5px 0 #17171C, 0 0 8px ${c.color}90` }
+                    ? {
+                        background: `color-mix(in srgb, ${c.color} 14%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${c.color} 60%, transparent)`,
+                        color: c.color,
+                        boxShadow: `0 0 14px -4px ${c.color}`,
+                      }
                     : undefined
                 }
               >
                 <span
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: on ? '#17171C' : c.color, boxShadow: on ? undefined : `0 0 5px ${c.color}` }}
+                  style={{ background: c.color, boxShadow: `0 0 5px ${c.color}` }}
                 />
                 {c.name}
               </button>
@@ -256,7 +261,7 @@ export function Synth() {
         <button
           type="button"
           onClick={() => setLibOpen(true)}
-          className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border-2 border-ink bg-card px-2.5 text-xs font-extrabold text-ink shadow-hard-sm transition-all select-none active:translate-y-0.5 active:shadow-none md:hidden"
+          className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-ink/12 bg-ink/5 px-2.5 text-xs font-extrabold text-ink transition-colors select-none hover:border-ink/25 md:hidden"
         >
           <Waves className="h-4 w-4" strokeWidth={2.6} />
           {t.synth.librarySheet}

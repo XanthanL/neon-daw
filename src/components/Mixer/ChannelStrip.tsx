@@ -60,8 +60,8 @@ function FxAddMenu({
   return createPortal(
     <div
       ref={ref}
-      className="fixed z-[90] w-[190px] overflow-y-auto rounded-xl border-2 border-ink bg-card p-1.5"
-      style={{ top, left, maxHeight: MENU_H, boxShadow: '3px 3px 0 #17171C' }}
+      className="fixed z-[90] w-[190px] overflow-y-auto rounded-xl border border-ink/12 bg-bg-warm p-1.5 shadow-hard-lg"
+      style={{ top, left, maxHeight: MENU_H, boxShadow: 'none' }}
     >
       {FX_ORDER.map((type) => (
         <button
@@ -104,7 +104,7 @@ function FxSlot({
       <button
         type="button"
         onClick={onOpenMenu}
-        className="h-7 w-full cursor-pointer rounded-lg border-2 border-dashed border-ink/30 bg-panel/60 text-[10px] font-bold text-fg-muted transition-all hover:-translate-y-px hover:border-ink/60 hover:text-ink"
+        className="h-7 w-full cursor-pointer rounded-lg border border-dashed border-ink/15 bg-ink/[0.02] text-[10px] font-bold text-fg-faint transition-colors hover:border-ink/35 hover:text-ink"
       >
         {t.common.add}
       </button>
@@ -114,15 +114,15 @@ function FxSlot({
   const meta = FX_LIBRARY[fx.type];
   return (
     <div
-      className={`group flex h-7 w-full items-center gap-1 overflow-hidden rounded-lg border-2 border-ink pr-0.5 pl-1.5 transition-all ${
-        fx.bypass ? 'bg-panel opacity-55' : 'bg-card'
+      className={`group flex h-7 w-full items-center gap-1 overflow-hidden rounded-lg border pr-0.5 pl-1.5 transition-colors ${
+        fx.bypass ? 'border-ink/10 bg-panel opacity-55' : 'border-ink/12 bg-ink/[0.03]'
       }`}
     >
       <span
         className="h-1.5 w-1.5 shrink-0 rounded-full"
         style={
           fx.bypass
-            ? { background: '#A8A8B2' }
+            ? { background: 'rgba(232,236,246,0.35)' }
             : { background: color, boxShadow: `0 0 4px ${color}` }
         }
       />
@@ -173,10 +173,10 @@ function MsButtons({ track, color }: { track: MixerTrack; color: string }) {
         aria-pressed={track.mute}
         aria-label={t.common.mute}
         onClick={() => toggleMute(track.id)}
-        className={`h-6 flex-1 cursor-pointer rounded-lg border-2 border-ink text-[10px] font-black transition-all select-none ${
+        className={`h-6 flex-1 cursor-pointer rounded-lg border text-[10px] font-black transition-colors select-none ${
           track.mute
-            ? 'bg-neon-yellow shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(255,230,0,0.6)]'
-            : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            ? 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow shadow-[0_0_12px_-2px_rgba(255,230,0,0.6)]'
+            : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
         }`}
       >
         M
@@ -186,12 +186,19 @@ function MsButtons({ track, color }: { track: MixerTrack; color: string }) {
         aria-pressed={track.solo}
         aria-label={t.common.solo}
         onClick={() => toggleSolo(track.id)}
-        className={`h-6 flex-1 cursor-pointer rounded-lg border-2 border-ink text-[10px] font-black transition-all select-none ${
-          track.solo
-            ? 'shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(0,229,255,0.6)]'
-            : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+        className={`h-6 flex-1 cursor-pointer rounded-lg border text-[10px] font-black transition-colors select-none ${
+          track.solo ? '' : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
         }`}
-        style={track.solo ? { background: color } : undefined}
+        style={
+          track.solo
+            ? {
+                background: `color-mix(in srgb, ${color} 16%, transparent)`,
+                borderColor: `color-mix(in srgb, ${color} 60%, transparent)`,
+                color,
+                boxShadow: `0 0 14px -4px ${color}`,
+              }
+            : undefined
+        }
       >
         S
       </button>
@@ -243,9 +250,10 @@ export function ChannelStrip({
         silenced ? 'opacity-55' : ''
       }`}
       style={{
+        borderColor: selected ? `color-mix(in srgb, ${color} 55%, transparent)` : undefined,
         boxShadow: selected
-          ? `3px 3px 0 #17171C, 0 0 12px ${color}80`
-          : '3px 3px 0 #17171C',
+          ? `0 0 0 1px ${color}55, 0 0 22px -8px ${color}`
+          : undefined,
       }}
     >
       {/* 轨道名 + 通道荧光色标识（点击选中 → 右侧参数面板） */}
@@ -330,10 +338,10 @@ export function ChannelStrip({
             onClick={() =>
               useProjectStore.getState().toggleTrackMute(track.id)
             }
-            className={`h-6 w-full cursor-pointer rounded-lg border-2 border-ink text-[10px] font-black transition-all select-none ${
+            className={`h-6 w-full cursor-pointer rounded-lg border text-[10px] font-black transition-colors select-none ${
               track.mute
-                ? 'bg-neon-yellow shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(255,230,0,0.6)]'
-                : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                ? 'border-neon-yellow/70 bg-neon-yellow/15 text-neon-yellow shadow-[0_0_12px_-2px_rgba(255,230,0,0.6)]'
+                : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
             }`}
           >
             MUTE

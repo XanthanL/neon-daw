@@ -1,45 +1,21 @@
 /**
- * 首页总览：模块方块等大网格铺开（手机 2×4、桌面 4×2）
- * 每方块 = 白底黑描边 + 硬阴影贴纸卡片（lucide 图标 + 模块名 + 播放中实时迷你预览）
- * 点击方块经 Framer Motion layoutId + spring 弹性放大为模块工作区
+ * 首页总览：模块控制台（手机 2×4、桌面 4×2）
+ * 每块 = 暗场面板 + 模块色环境光 + 编号 / 热键 + 微缩仪表图形 + 名称与描述
+ * 点击经 Framer Motion layoutId + spring 放大为模块工作区
  */
 import { motion } from 'framer-motion';
 import { useUiStore } from '../../stores/uiStore';
 import { useT } from '../../i18n/ui';
 import { preloadModule } from './ModuleWorkspace';
+import { ModuleGlyph } from './ModuleGlyph';
 import { MODULES, type ModuleDef } from './modules';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 26 } as const;
 
-/** 播放中的实时迷你预览：通道色小圆点随步进流转爆闪 */
-function MiniPreview({ color }: { color: string }) {
-  const isPlaying = useUiStore((s) => s.isPlaying);
-  const step = useUiStore((s) => s.currentStep);
-  const count = 8;
-
-  return (
-    <div className="hidden grid-cols-8 items-center gap-x-1.5 gap-y-2 sm:grid" aria-hidden>
-      {Array.from({ length: count }, (_, i) => {
-        const on = isPlaying && step % count === i;
-        return (
-          <span
-            key={i}
-            className="mx-auto h-2 w-2 rounded-full border border-ink/50 transition-colors duration-75"
-            style={{
-              background: on ? color : '#E7E6EE',
-              boxShadow: on ? `0 0 6px ${color}` : undefined,
-            }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function Tile({ m }: { m: ModuleDef }) {
+function Tile({ m, index }: { m: ModuleDef; index: number }) {
   const setView = useUiStore((s) => s.setView);
+  const isPlaying = useUiStore((s) => s.isPlaying);
   const t = useT();
-  const Icon = m.icon;
 
   return (
     <motion.button
@@ -50,29 +26,58 @@ function Tile({ m }: { m: ModuleDef }) {
       onFocus={() => preloadModule(m.id)}
       aria-label={t.nav.enter(m.label)}
       initial={false}
-      whileHover={{ y: -4, rotate: -0.6, boxShadow: '5px 5px 0 #17171C' }}
-      whileTap={{ x: 2, y: 2, boxShadow: '1px 1px 0 #17171C' }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.985 }}
       transition={SPRING}
-      className="card-sandwich flex min-h-0 cursor-pointer flex-col items-start justify-center gap-3 p-3.5 text-left md:p-5"
+      className="group relative flex min-h-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-ink/10 bg-card p-3.5 text-left transition-colors select-none hover:border-ink/20 md:p-4"
+      style={{ boxShadow: 'inset 0 1px 0 rgba(232,236,246,0.05), var(--shadow-hard)' }}
     >
-      <div className="flex w-full items-start gap-2.5 md:gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-card text-ink shadow-hard-sm select-none md:h-12 md:w-12">
-          <Icon className="h-5 w-5 md:h-6 md:w-6" strokeWidth={2.4} />
+      {/* 模块色环境光：静态很淡，hover 提亮 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-20 -right-14 h-48 w-48 rounded-full opacity-[0.13] blur-3xl transition-opacity duration-300 group-hover:opacity-[0.3]"
+        style={{ background: m.color }}
+      />
+      {/* 底边信号线：hover 时点亮 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-6 bottom-0 h-px opacity-0 transition-opacity duration-300 group-hover:opacity-80"
+        style={{
+          background: `linear-gradient(to right, transparent, ${m.color}, transparent)`,
+          boxShadow: `0 0 10px ${m.color}`,
+        }}
+      />
+
+      {/* 顶部：编号 + 播放点 + 热键 */}
+      <div className="relative flex w-full items-center gap-2">
+        <span className="font-mono text-[11px] tracking-[0.18em] text-fg-faint">
+          {String(index + 1).padStart(2, '0')}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-0.5 md:gap-2">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="truncate text-base leading-tight font-extrabold tracking-tight text-ink md:text-xl">
-              {m.label}
-            </h2>
-            <span className="label-caps truncate">{t.modules.desc[m.id]}</span>
-          </div>
-          <div className="flex w-full items-end justify-between gap-2">
-            <MiniPreview color={m.color} />
-            <span className="ml-auto hidden rounded-lg border-2 border-ink bg-card px-2 py-0.5 text-xs font-bold text-ink shadow-hard-sm tabular-nums select-none md:inline-flex">
-              {t.nav.keyHint(m.hotkey)}
-            </span>
-          </div>
-        </div>
+        <span
+          aria-hidden
+          className="h-1.5 w-1.5 rounded-full transition-opacity duration-300"
+          style={{
+            background: m.color,
+            boxShadow: isPlaying ? `0 0 8px ${m.color}` : undefined,
+            opacity: isPlaying ? 1 : 0.45,
+          }}
+        />
+        <span className="ml-auto rounded-md border border-ink/12 bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-fg-muted">
+          {t.nav.keyHint(m.hotkey)}
+        </span>
+      </div>
+
+      {/* 微缩仪表图形 */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center py-2 md:py-3">
+        <ModuleGlyph id={m.id} color={m.color} />
+      </div>
+
+      {/* 名称 + 描述 */}
+      <div className="relative flex w-full min-w-0 flex-col gap-1">
+        <h2 className="truncate text-base leading-tight font-extrabold tracking-tight text-ink md:text-lg">
+          {m.label}
+        </h2>
+        <span className="label-caps truncate">{t.modules.desc[m.id]}</span>
       </div>
     </motion.button>
   );
@@ -80,9 +85,9 @@ function Tile({ m }: { m: ModuleDef }) {
 
 export function HomeGrid() {
   return (
-    <div className="grid h-full grid-cols-2 auto-rows-[minmax(150px,1fr)] content-start gap-2.5 overflow-y-auto p-3.5 md:grid-cols-4 md:grid-rows-2 md:auto-rows-fr md:gap-4 md:overflow-hidden md:p-4">
-      {MODULES.map((m) => (
-        <Tile key={m.id} m={m} />
+    <div className="grid h-full grid-cols-2 auto-rows-[minmax(150px,1fr)] content-start gap-2.5 overflow-y-auto md:grid-cols-4 md:grid-rows-2 md:auto-rows-fr md:gap-4 md:overflow-hidden">
+      {MODULES.map((m, i) => (
+        <Tile key={m.id} m={m} index={i} />
       ))}
     </div>
   );

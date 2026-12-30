@@ -1,9 +1,9 @@
 /**
  * 移动端导航抽屉（替代桌面常驻竖栏，md 以下专用）
- * · 顶栏左上角 Menu 键呼出，默认收起；选中模块后自动关闭（setView 内在 store 收起）
+ * · 顶栏左上角光盘锚点呼出，默认收起；选中模块后自动关闭（setView 内在 store 收起）
  * · 卷轴动效：面板本身 height 0→auto 用一根 spring 展开，底部卷轴杆贴在面板下沿随行下沉，
  *   视觉上即「铺开 / 卷回」，字形零变形（scaleY 会拉糊文字，两根 spring 还易失步）
- * · 行 = 竖栏同款图标盒（白底黑描边 + 硬阴影，当前模块黑底白图标）+ 名称 + 描述 + 键号
+ * · 行 = 竖栏同款图标盒（暗场深面；当前模块用模块色描边 + 淡填充 + 左侧光条）+ 名称 + 描述 + 键号
  */
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -67,7 +67,7 @@ export function MobileNavDrawer() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
         >
-          <div className="absolute inset-0 bg-ink/45" aria-hidden />
+          <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" aria-hidden />
           <motion.div
             ref={panelRef}
             role="dialog"
@@ -80,7 +80,7 @@ export function MobileNavDrawer() {
               transition: SPRING,
             }}
             exit={{ height: 0, opacity: 0, transition: { duration: 0.22, ease: 'easeIn' } }}
-            className="absolute top-0 left-0 flex max-h-[calc(100%-16px)] w-[276px] flex-col overflow-hidden border-r-2 border-ink bg-bg-warm"
+            className="absolute top-0 left-0 flex max-h-[calc(100%-16px)] w-[276px] flex-col overflow-hidden rounded-br-2xl border-r border-b border-ink/12 bg-bg-warm"
           >
             <div className="flex shrink-0 items-center gap-3 px-3.5 pt-3 pb-2.5">
               {/* 与顶栏同一枚光盘：开抽屉用它、关抽屉也用它（单一锚点） */}
@@ -96,7 +96,7 @@ export function MobileNavDrawer() {
                 <span className="label-caps">{t.nav.select}</span>
               </div>
             </div>
-            <div className="mx-3.5 h-0.5 shrink-0 rounded-full bg-ink/15" />
+            <div className="mx-3.5 h-px shrink-0 bg-ink/10" />
 
             <motion.ul
               variants={LIST}
@@ -114,39 +114,47 @@ export function MobileNavDrawer() {
                       type="button"
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setView(m.id)}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border-2 border-ink px-2 py-2 text-left transition-all select-none ${
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border px-2 py-2 text-left transition-colors select-none ${
                         active
-                          ? 'bg-ink text-white'
-                          : 'bg-card text-ink shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                          ? ''
+                          : 'border-transparent text-ink hover:border-ink/10 hover:bg-ink/[0.04] active:bg-ink/[0.07]'
                       }`}
                       style={
                         active
-                          ? { boxShadow: `1.5px 1.5px 0 #17171C, 0 0 12px ${m.color}66` }
+                          ? {
+                              backgroundColor: `color-mix(in srgb, ${m.color} 12%, transparent)`,
+                              borderColor: `color-mix(in srgb, ${m.color} 45%, transparent)`,
+                            }
                           : undefined
                       }
                     >
                       <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink ${
-                          active ? 'bg-white/10' : 'bg-card'
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                          active ? '' : 'border-ink/12 bg-ink/5 text-fg-muted'
                         }`}
+                        style={
+                          active
+                            ? { color: m.color, borderColor: `color-mix(in srgb, ${m.color} 40%, transparent)` }
+                            : undefined
+                        }
                       >
-                        <Icon className="h-5 w-5" strokeWidth={2.4} />
+                        <Icon className="h-5 w-5" strokeWidth={2.2} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-sm font-extrabold">{m.label}</span>
                         <span
                           className={`truncate text-[11px] font-semibold ${
-                            active ? 'text-white/70' : 'text-fg-muted'
+                            active ? 'text-fg-muted' : 'text-fg-muted'
                           }`}
                         >
                           {t.modules.desc[m.id]}
                         </span>
                       </span>
                       <span
-                        className={`shrink-0 rounded-lg border-2 px-1.5 py-0.5 text-[10px] font-black tabular-nums ${
+                        className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                           active
-                            ? 'border-white/40 bg-white/10 text-white'
-                            : 'border-ink/25 bg-panel text-fg-muted'
+                            ? 'border-ink/20 bg-ink/10 text-ink'
+                            : 'border-ink/12 bg-panel text-fg-muted'
                         }`}
                       >
                         {i + 1}
@@ -157,10 +165,10 @@ export function MobileNavDrawer() {
               })}
             </motion.ul>
 
-            {/* 卷轴杆：贴面板下沿，随铺开自然下行 */}
-            <div className="relative h-2.5 w-full shrink-0 border-2 border-ink bg-ink">
-              <span className="absolute top-px left-0 h-3.5 w-2 rounded-sm border-2 border-ink bg-neon-cyan" />
-              <span className="absolute top-px right-0 h-3.5 w-2 rounded-sm border-2 border-ink bg-neon-cyan" />
+            {/* 卷轴杆：贴面板下沿，随铺开自然下行（暗场：一条底线 + 两端信号点） */}
+            <div className="relative h-2.5 w-full shrink-0 border-t border-ink/10 bg-bg">
+              <span className="absolute top-[-3px] left-2 h-1 w-6 rounded-full bg-neon-cyan" />
+              <span className="absolute top-[-3px] right-2 h-1 w-6 rounded-full bg-neon-cyan" />
             </div>
           </motion.div>
         </motion.div>

@@ -60,8 +60,8 @@ export function RandomDraw() {
         role="tab"
         aria-selected={on}
         onClick={() => setTab(id)}
-        className={`flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-[12px] font-black text-ink transition-colors select-none ${
-          on ? 'bg-neon-cyan' : 'bg-card text-fg-muted hover:text-ink'
+        className={`flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-[12px] font-black transition-colors select-none ${
+          on ? 'bg-neon-cyan/15 text-neon-cyan' : 'text-fg-muted hover:bg-ink/5 hover:text-ink'
         }`}
       >
         <Icon className="h-3.5 w-3.5" strokeWidth={2.6} />
@@ -73,16 +73,16 @@ export function RandomDraw() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 子模块切换条 */}
-      <div className="flex shrink-0 items-center gap-2 border-b-2 border-ink/10 bg-bg-warm/60 px-3 py-2 md:px-4">
+      <div className="flex shrink-0 items-center gap-2 border-b border-ink/10 bg-bg-warm/60 px-3 py-2 md:px-4">
         <div
           role="tablist"
-          className="flex w-full items-stretch overflow-hidden rounded-lg border-2 border-ink shadow-hard-sm sm:max-w-[380px]"
+          className="flex w-full items-stretch gap-0.5 rounded-lg border border-ink/12 bg-ink/5 p-0.5 sm:max-w-[380px]"
         >
           {tabBtn('gacha', Dices, t.random.tabGacha)}
           {tabBtn('style', Palette, t.random.tabStyle)}
         </div>
         {result && (
-          <span className="label-caps ml-auto hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/40 bg-white/70 px-2 py-1 text-ink md:flex">
+          <span className="label-caps ml-auto hidden shrink-0 items-center gap-1.5 rounded-full border border-ink/15 bg-ink/5 px-2 py-1 text-ink md:flex">
             <Wand2 className="h-3 w-3" strokeWidth={2.8} />
             {result.styleName} · {result.bpm}
           </span>
@@ -141,7 +141,7 @@ export function RandomDraw() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="rounded-xl border-2 border-dashed border-ink/25 px-3 py-4 text-center text-xs font-semibold text-fg-muted"
+                    className="rounded-xl border border-dashed border-ink/15 px-3 py-4 text-center text-xs font-semibold text-fg-muted"
                   >
                     {t.random.resultPlaceholder}
                   </motion.p>
@@ -150,9 +150,9 @@ export function RandomDraw() {
             </div>
 
             {/* 警告贴纸 */}
-            <div className="mt-auto flex w-full items-center gap-2 rounded-xl border-2 border-ink bg-neon-yellow/25 px-3 py-1.5 shadow-hard-sm">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-ink" strokeWidth={2.6} />
-              <p className="text-[11px] leading-snug font-bold text-ink">{t.random.warning}</p>
+            <div className="mt-auto flex w-full items-center gap-2 rounded-xl border border-neon-yellow/25 bg-neon-yellow/[0.07] px-3 py-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-neon-yellow" strokeWidth={2.6} />
+              <p className="text-[11px] leading-snug font-bold text-ink/85">{t.random.warning}</p>
             </div>
           </div>
 

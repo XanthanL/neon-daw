@@ -56,10 +56,12 @@ function PatternToolbar({
       key={label}
       type="button"
       onClick={onClick}
-      className={`h-8 shrink-0 cursor-pointer rounded-lg border-2 border-ink px-2.5 text-[11px] font-extrabold text-ink transition-all select-none ${
-        on ? 'bg-neon-pink' : 'bg-card shadow-hard-sm active:-translate-y-0.5'
+      className={`h-8 shrink-0 cursor-pointer rounded-lg border px-2.5 text-[11px] font-extrabold transition-colors select-none ${
+        on
+          ? 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink'
+          : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
       }`}
-      style={on ? { boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px rgba(255,61,190,0.6)' } : undefined}
+      style={on ? { boxShadow: '0 0 14px -4px rgba(255,61,190,0.65)' } : undefined}
     >
       {label}
     </button>
@@ -100,7 +102,7 @@ function PatternToolbar({
         <ListMusic />
       </IconButton>
 
-      <div className="mx-1 h-6 w-0.5 rounded-full bg-ink/10" />
+      <div className="mx-1 h-6 w-px bg-ink/10" />
       <span className="label-caps">{t.channelRack.length}</span>
       <div className="flex items-center gap-1">
         {BARS_OPTIONS.map((b) => (
@@ -108,10 +110,10 @@ function PatternToolbar({
             key={b}
             type="button"
             onClick={() => setPatternBars(pattern.id, b)}
-            className={`shrink-0 cursor-pointer rounded-full border-2 border-ink px-2.5 py-1 text-xs font-bold text-ink tabular-nums transition-all ${
+            className={`shrink-0 cursor-pointer rounded-full border px-2.5 py-1 font-mono text-xs font-bold tabular-nums transition-colors ${
               pattern.bars === b
-                ? 'bg-neon-cyan shadow-[2px_2px_0_#17171C,0_0_10px_rgba(0,229,255,0.6)]'
-                : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                ? 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_14px_-4px_rgba(0,229,255,0.65)]'
+                : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
             }`}
           >
             {b}
@@ -151,7 +153,7 @@ export function ChannelRack() {
       <PatternToolbar pattern={pattern} velMode={velMode} onVelMode={setVelMode} />
 
       {/* 单滚动容器：通道列表吸左、步进表头吸顶，两列行高严格对齐 */}
-      <div className="relative flex min-h-0 flex-1 overflow-auto rounded-2xl border-2 border-ink bg-card">
+      <div className="relative flex min-h-0 flex-1 overflow-auto rounded-2xl border border-ink/10 bg-card">
         <ChannelList channels={channels} rowH={rowH} />
         <StepGrid
           channels={channels}

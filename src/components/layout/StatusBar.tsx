@@ -1,6 +1,6 @@
 /**
- * 底部状态栏：时间码 bar:beat:step（tabular-nums）、Pattern/Song 模式、
- * 循环长度、节拍器与播放状态
+ * 底部状态栏：时间码 bar:beat:step（等宽数字）、Pattern/Song 模式、
+ * 循环长度、节拍器与播放状态 —— 暗场仪表读数条
  */
 import { Timer } from 'lucide-react';
 import { useProjectStore } from '../../stores/projectStore';
@@ -34,17 +34,25 @@ export function StatusBar() {
         : t.statusbar.loopBarsReps(pattern?.bars ?? 1, loopBars);
 
   return (
-    <footer className="z-10 flex items-center gap-2 overflow-hidden border-t-2 border-ink bg-bg-warm px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-fg-muted select-none md:gap-4 md:px-4 md:text-xs">
-      <span className="flex shrink-0 items-center gap-1.5 font-extrabold text-ink tabular-nums">
+    <footer className="z-10 flex items-center gap-2 overflow-hidden border-t border-ink/10 bg-bg-warm/80 px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-fg-muted backdrop-blur-md select-none md:gap-4 md:px-4 md:text-xs">
+      <span className="flex shrink-0 items-center gap-1.5 font-mono font-extrabold text-ink tabular-nums">
         <span
-          className={`h-2 w-2 rounded-full border border-ink transition-colors ${
-            isPlaying ? 'bg-neon-cyan shadow-glow-cyan' : 'bg-panel'
+          className={`h-1.5 w-1.5 rounded-full transition-colors ${
+            isPlaying
+              ? 'bg-neon-cyan shadow-glow-cyan'
+              : 'bg-ink/25'
           }`}
         />
         {String(bar).padStart(2, '0')}:{beat}:{sixteenth}
       </span>
 
-      <span className="shrink-0 rounded-full border-2 border-ink bg-card px-2 py-0.5 text-[10px] font-bold text-ink tracking-widest uppercase">
+      <span
+        className={`shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-[0.14em] uppercase ${
+          playMode === 'song'
+            ? 'border-neon-green/40 bg-neon-green/10 text-neon-green'
+            : 'border-ink/15 bg-ink/5 text-ink/80'
+        }`}
+      >
         {playMode}
       </span>
       {playMode === 'pattern' && (
@@ -57,7 +65,7 @@ export function StatusBar() {
         </span>
       )}
 
-      <span className="ml-auto shrink-0 text-fg-faint tabular-nums">
+      <span className="ml-auto shrink-0 font-mono text-fg-faint tabular-nums">
         {bpm} BPM · NeonDAW
       </span>
     </footer>

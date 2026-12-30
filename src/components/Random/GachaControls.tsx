@@ -60,7 +60,7 @@ export function GachaControls({
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2">
           <span className="label-caps">{t.random.patterns}</span>
-          <span className="ml-auto rounded-full border border-ink/40 bg-white/70 px-2 py-0.5 text-[10px] font-black tracking-wider text-ink uppercase">
+          <span className="ml-auto rounded-full border border-ink/15 bg-ink/5 px-2 py-0.5 text-[10px] font-black tracking-wider text-fg-muted uppercase">
             {t.random.patternsTier(patternCount)}
           </span>
         </div>
@@ -74,10 +74,10 @@ export function GachaControls({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setPatternCount(n)}
-                  className={`h-9 flex-1 cursor-pointer rounded-lg border-2 border-ink text-sm font-extrabold text-ink tabular-nums transition-all select-none ${
+                  className={`h-9 flex-1 cursor-pointer rounded-lg border font-mono text-sm font-extrabold tabular-nums transition-colors select-none ${
                     on
-                      ? 'bg-neon-cyan shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(0,229,255,0.5)]'
-                      : 'bg-card shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0 active:shadow-none'
+                      ? 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_12px_-3px_rgba(0,229,255,0.6)]'
+                      : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
                   }`}
                 >
                   {n}
@@ -94,10 +94,10 @@ export function GachaControls({
         type="button"
         aria-pressed={beatAndChords}
         onClick={() => setBeatAndChords(!beatAndChords)}
-        className={`flex w-full items-center gap-2.5 rounded-xl border-2 border-ink px-3 py-2 text-left select-none transition-all ${
+        className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left select-none transition-colors ${
           beatAndChords
-            ? 'bg-neon-cyan shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(0,229,255,0.5)]'
-            : 'bg-card shadow-hard-sm hover:-translate-y-0.5 active:translate-y-0 active:shadow-none'
+            ? 'border-neon-cyan/50 bg-neon-cyan/[0.07]'
+            : 'border-ink/10 bg-ink/[0.03] hover:border-ink/25'
         }`}
       >
         <Drum
@@ -113,8 +113,8 @@ export function GachaControls({
           </span>
         </span>
         <span
-          className={`grid h-5 w-9 shrink-0 place-items-start rounded-full border-2 border-ink p-[3px] transition-colors ${
-            beatAndChords ? 'bg-ink' : 'bg-white/70'
+          className={`grid h-5 w-9 shrink-0 place-items-start rounded-full border border-ink/20 p-[3px] transition-colors ${
+            beatAndChords ? 'justify-items-end bg-neon-cyan' : 'bg-ink/10'
           }`}
         >
           <span
@@ -130,9 +130,9 @@ export function GachaControls({
         type="button"
         onClick={onDraw}
         disabled={rolling}
-        whileHover={rolling ? undefined : { y: -3, boxShadow: '5px 5px 0 #17171C' }}
-        whileTap={rolling ? undefined : { x: 2, y: 2, boxShadow: '1px 1px 0 #17171C' }}
-        className="flex items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-ink px-7 py-4 text-lg font-extrabold text-white shadow-hard select-none disabled:opacity-70"
+        whileHover={rolling ? undefined : { y: -2, boxShadow: '0 0 30px -6px rgba(0,229,255,0.65)' }}
+        whileTap={rolling ? undefined : { scale: 0.98 }}
+        className="flex items-center justify-center gap-3 rounded-2xl border border-neon-cyan/60 bg-gradient-to-b from-neon-cyan/20 to-neon-cyan/[0.06] px-7 py-4 text-lg font-extrabold text-neon-cyan shadow-[0_0_22px_-8px_rgba(0,229,255,0.55)] select-none disabled:opacity-70"
       >
         <AnimatePresence mode="wait" initial={false}>
           {rolling ? (

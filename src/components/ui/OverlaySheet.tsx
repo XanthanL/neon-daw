@@ -93,7 +93,7 @@ export function OverlaySheet({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
         >
-          <div className="absolute inset-0 bg-ink/45" aria-hidden />
+          <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" aria-hidden />
           <motion.div
             ref={panelRef}
             role="dialog"
@@ -101,19 +101,24 @@ export function OverlaySheet({
             initial={{ y: '100%' }}
             animate={{ y: 0, transition: SPRING }}
             exit={{ y: '100%', transition: { duration: 0.22, ease: 'easeIn' } }}
-            className={`absolute inset-x-0 bottom-0 flex max-h-[76vh] flex-col rounded-t-2xl border-2 border-ink bg-bg-warm shadow-hard ${
+            className={`absolute inset-x-0 bottom-0 flex max-h-[76vh] flex-col rounded-t-2xl border border-ink/12 bg-bg-warm shadow-hard-lg ${
               desktopCentered
                 ? 'md:inset-0 md:h-fit md:max-h-[82vh] md:w-[min(620px,92vw)] md:rounded-2xl md:m-auto'
                 : ''
             }`}
           >
-            <div className="flex shrink-0 items-center gap-2 border-b-2 border-ink/10 px-4 py-2.5">
+            {/* 顶部光边：一条极细的信号色高光 */}
+            <div
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink/40 to-transparent"
+              aria-hidden
+            />
+            <div className="flex shrink-0 items-center gap-2 border-b border-ink/10 px-4 py-2.5">
               <h3 className="label-caps text-ink">{title}</h3>
               <button
                 type="button"
                 aria-label={t.overlay.close(title)}
                 onClick={onClose}
-                className="ml-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-2 border-ink bg-card text-ink shadow-hard-sm transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="ml-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-ink/15 bg-ink/5 text-ink transition-all hover:bg-ink/10 active:scale-95"
               >
                 <X className="h-4 w-4" strokeWidth={2.8} />
               </button>

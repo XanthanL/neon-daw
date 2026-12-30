@@ -75,14 +75,14 @@ function PatternRow({
 
   return (
     <div
-      className={`flex flex-col gap-2 rounded-xl border-2 border-ink p-2.5 ${
-        isCurrent ? 'bg-ink/90 text-white' : 'bg-card text-ink shadow-hard-sm'
+      className={`flex flex-col gap-2 rounded-xl border p-2.5 ${
+        isCurrent ? 'border-neon-cyan/50 bg-neon-cyan/[0.06] text-ink' : 'border-ink/10 bg-card text-ink'
       }`}
     >
       <div className="flex items-center gap-2">
         <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-xs font-black tabular-nums ${
-            isCurrent ? 'border-white/40 bg-white/10 text-white' : 'bg-panel text-fg-muted'
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-black tabular-nums ${
+            isCurrent ? 'border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan' : 'border-ink/10 bg-panel text-fg-muted'
           }`}
         >
           {index + 1}
@@ -98,8 +98,8 @@ function PatternRow({
               if (e.key === 'Enter') commit();
               else if (e.key === 'Escape') cancel();
             }}
-            className={`min-w-0 flex-1 rounded-lg border-2 border-ink px-2.5 py-1.5 text-sm font-bold outline-none ${
-              isCurrent ? 'bg-white/10 text-white' : 'bg-card text-ink'
+            className={`min-w-0 flex-1 rounded-lg border border-ink/20 bg-ink/5 px-2.5 py-1.5 text-sm font-bold text-ink outline-none ${
+              isCurrent ? 'border-neon-cyan/40' : ''
             }`}
           />
         ) : (
@@ -115,7 +115,7 @@ function PatternRow({
             <span className="truncate">{pattern.name}</span>
             {isCurrent && (
               <span
-                className="shrink-0 rounded-md bg-neon-cyan px-1.5 py-0.5 text-[10px] font-black text-ink"
+                className="shrink-0 rounded-md bg-neon-cyan px-1.5 py-0.5 text-[10px] font-black text-bg"
                 aria-label={t.patternManager.currentAria}
               >
                 {t.patternManager.current}
@@ -150,7 +150,7 @@ function PatternRow({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span className={`label-caps ${isCurrent ? 'text-white/70' : ''}`}>
+        <span className={`label-caps ${isCurrent ? 'text-neon-cyan/70' : ''}`}>
           {t.patternManager.meta(pattern.bars, countOnSteps(pattern), pattern.notes.length, clipRefs)}
         </span>
         <div className="ml-auto flex items-center gap-1">
@@ -159,10 +159,10 @@ function PatternRow({
               key={b}
               type="button"
               onClick={() => setPatternBars(pattern.id, b)}
-              className={`h-7 w-8 shrink-0 cursor-pointer rounded-lg border-2 border-ink text-xs font-extrabold text-ink tabular-nums transition-all select-none ${
+              className={`h-7 w-8 shrink-0 cursor-pointer rounded-lg border font-mono text-xs font-extrabold tabular-nums transition-colors select-none ${
                 pattern.bars === b
-                  ? 'bg-neon-cyan shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(0,229,255,0.5)]'
-                  : 'bg-card shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none'
+                  ? 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_12px_-3px_rgba(0,229,255,0.6)]'
+                  : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
               }`}
             >
               {b}
@@ -201,7 +201,7 @@ export function PatternManagerSheet() {
         <button
           type="button"
           onClick={() => addPattern()}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-card px-3.5 py-2.5 text-sm font-extrabold text-ink shadow-hard-sm transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-0 active:shadow-hard-sm select-none"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/12 bg-ink/5 px-3.5 py-2.5 text-sm font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-ink/25 hover:bg-ink/10 active:translate-y-0 select-none"
         >
           <Plus className="h-4 w-4" strokeWidth={2.6} />
           {t.patternManager.add}

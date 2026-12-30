@@ -76,7 +76,7 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
             <button
               type="button"
               onClick={bail}
-              className="ml-auto flex h-6 cursor-pointer items-center gap-1 rounded-md border-2 border-ink bg-card px-1.5 text-[9px] font-black text-ink shadow-hard-sm select-none active:translate-y-0.5 active:shadow-none"
+              className="ml-auto flex h-6 cursor-pointer items-center gap-1 rounded-md border border-ink/12 bg-ink/5 px-1.5 text-[9px] font-black text-ink shadow-hard-sm select-none active:translate-y-0.5 active:shadow-none"
             >
               <X className="h-2.5 w-2.5" strokeWidth={3} />
               {t.random.stageExit}
@@ -101,7 +101,7 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
               animate={{ opacity: 1, y: 0 }}
               onClick={start}
               whileTap={{ scale: 0.94 }}
-              className="absolute inset-x-0 top-[36%] mx-auto flex w-max cursor-pointer items-center gap-2 rounded-2xl border-2 border-ink bg-neon-cyan px-5 py-2.5 text-sm font-black text-ink shadow-hard select-none"
+              className="absolute inset-x-0 top-[36%] mx-auto flex w-max cursor-pointer items-center gap-2 rounded-2xl border border-neon-cyan/70 bg-neon-cyan px-5 py-2.5 text-sm font-black text-bg shadow-[0_0_32px_-6px_rgba(0,229,255,0.7)] select-none"
             >
               <Maximize2 className="h-3.5 w-3.5" strokeWidth={3} />
               {compact ? t.random.rhythmStartStage : t.random.rhythmStart}
@@ -124,10 +124,10 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
                 className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 rounded-xl bg-bg-warm/92 p-3 text-center backdrop-blur-[2px]"
               >
                 <span
-                  className="grid h-12 w-12 place-items-center rounded-xl border-2 border-ink text-2xl font-black text-ink"
+                  className="grid h-12 w-12 place-items-center rounded-xl border border-ink/15 text-2xl font-black text-bg"
                   style={{
                     background: result.rankColor,
-                    boxShadow: `2px 2px 0 #17171C, 0 0 16px ${result.rankColor}90`,
+                    boxShadow: `0 0 16px ${result.rankColor}90`,
                   }}
                 >
                   {result.rank}
@@ -142,7 +142,7 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
                   {JUDGE_LABEL.map((label, i) => (
                     <span
                       key={label}
-                      className="rounded-md border border-ink/50 bg-white/70 px-1.5 py-0.5"
+                      className="rounded-md border border-ink/15 bg-ink/5 px-1.5 py-0.5"
                       style={{ color: JUDGE_COLOR[i] }}
                     >
                       {label} {result.counts[i]}
@@ -153,14 +153,14 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
                   <button
                     type="button"
                     onClick={start}
-                    className="cursor-pointer rounded-lg border-2 border-ink bg-neon-cyan px-3 py-1.5 text-xs font-black text-ink shadow-hard-sm select-none active:translate-y-0.5 active:shadow-none"
+                    className="cursor-pointer rounded-lg border border-neon-cyan/60 bg-neon-cyan/15 px-3 py-1.5 text-xs font-black text-neon-cyan transition-all select-none hover:bg-neon-cyan/25 active:scale-95"
                   >
                     {t.random.again2}
                   </button>
                   <button
                     type="button"
                     onClick={bail}
-                    className="cursor-pointer rounded-lg border-2 border-ink bg-card px-3 py-1.5 text-xs font-black text-ink shadow-hard-sm select-none active:translate-y-0.5 active:shadow-none"
+                    className="cursor-pointer rounded-lg border border-ink/12 bg-ink/5 px-3 py-1.5 text-xs font-black text-ink shadow-hard-sm select-none active:translate-y-0.5 active:shadow-none"
                   >
                     {t.random.close}
                   </button>
@@ -182,14 +182,14 @@ export function RhythmGame({ viz, className = '' }: { viz: VizSong | null; class
               transition={{ duration: 0.14 }}
               className="fixed inset-0 z-[85] flex flex-col bg-bg-warm"
             >
-              <div className="flex shrink-0 items-center gap-2 border-b-2 border-ink px-3 py-2">
+              <div className="flex shrink-0 items-center gap-2 border-b border-ink/10 px-3 py-2">
                 <Gamepad2 className="h-4 w-4 shrink-0 text-ink" strokeWidth={2.6} />
                 <span className="label-caps truncate text-ink">{t.random.rhythm}</span>
                 <button
                   type="button"
                   aria-label={t.random.stageExit}
                   onClick={bail}
-                  className="ml-auto grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border-2 border-ink bg-card text-ink shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="ml-auto grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-ink/12 bg-ink/5 text-ink shadow-hard-sm active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   <X className="h-4 w-4" strokeWidth={2.8} />
                 </button>

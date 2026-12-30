@@ -63,7 +63,7 @@ export function Mixer() {
 
           {/* Master 分隔 */}
           <div className="flex w-0 shrink-0 items-stretch">
-            <div className="my-1 w-0.5 rounded-full bg-ink/15" />
+            <div className="my-1 w-px bg-ink/10" />
           </div>
 
           {master && (
@@ -88,7 +88,7 @@ export function Mixer() {
       <button
         type="button"
         onClick={() => setFxSheet(true)}
-        className="mx-3 mb-3 flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-card px-3 py-2 text-xs font-extrabold text-ink shadow-hard-sm transition-all active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:hidden"
+        className="mx-3 mb-3 flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink/12 bg-ink/5 px-3 py-2 text-xs font-extrabold text-ink transition-all hover:border-ink/25 hover:bg-ink/10 active:scale-[0.98] md:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" strokeWidth={2.6} />
         {t.mixer.fxChain(selected?.name ?? 'Master', selected?.effects.length ?? 0)}

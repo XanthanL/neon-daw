@@ -79,12 +79,17 @@ function WorkspaceHeader({ m }: { m: ModuleDef }) {
   const Icon = m.icon;
 
   return (
-    <header className="flex items-center gap-3 border-b-2 border-ink bg-bg-warm/70 px-3 py-2.5 md:px-5 md:py-3">
+    <header className="flex items-center gap-3 border-b border-ink/10 bg-bg-warm/50 px-3 py-2.5 md:px-5 md:py-3">
       <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-ink text-white shadow-hard-sm select-none"
-        style={{ boxShadow: `1.5px 1.5px 0 #17171C, 0 0 10px ${m.color}66` }}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border select-none"
+        style={{
+          color: m.color,
+          backgroundColor: `color-mix(in srgb, ${m.color} 13%, transparent)`,
+          borderColor: `color-mix(in srgb, ${m.color} 45%, transparent)`,
+          boxShadow: `0 0 20px -8px ${m.color}, inset 0 1px 0 rgba(255,255,255,0.06)`,
+        }}
       >
-        <Icon className="h-5 w-5" strokeWidth={2.4} />
+        <Icon className="h-5 w-5" strokeWidth={2.2} />
       </span>
       <div className="flex min-w-0 flex-col">
         <h1 className="text-base leading-tight font-extrabold tracking-tight text-ink md:text-lg">
@@ -93,7 +98,7 @@ function WorkspaceHeader({ m }: { m: ModuleDef }) {
         <span className="label-caps truncate">{t.modules.desc[m.id]}</span>
       </div>
       <div className="ml-auto flex shrink-0 items-center">
-        <span className="sticker-sandwich px-2.5 py-1 text-xs font-bold text-ink tabular-nums">
+        <span className="sticker-sandwich px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide text-ink tabular-nums">
           {STAT_FMT[m.id](t, count)}
         </span>
       </div>
@@ -106,8 +111,8 @@ function ModuleFallback({ color }: { color: string }) {
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center" aria-busy="true">
       <span
-        className="h-3 w-3 animate-ping rounded-full"
-        style={{ background: color, boxShadow: `0 0 10px ${color}` }}
+        className="h-2.5 w-2.5 animate-ping rounded-full"
+        style={{ background: color, boxShadow: `0 0 14px ${color}` }}
       />
     </div>
   );

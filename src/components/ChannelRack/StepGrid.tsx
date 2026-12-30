@@ -15,7 +15,6 @@ import { useUiStore } from '../../stores/uiStore';
 import type { Channel, Pattern } from '../../types/project';
 
 const GAP = 3;
-const INK = '#17171C';
 
 const clamp = (min: number, max: number, v: number) =>
   Math.min(max, Math.max(min, v));
@@ -48,10 +47,10 @@ const StepCell = memo(function StepCell({
 }) {
   const pct = Math.round(35 + 65 * (velocity / 127));
   const background = on
-    ? `color-mix(in srgb, ${color} ${pct}%, #ffffff)`
+    ? `color-mix(in srgb, ${color} ${pct}%, #0b0e16)`
     : isPlay
-      ? '#D8F7FD'
-      : '#F0F0F5';
+      ? 'rgba(0,229,255,0.12)'
+      : 'rgba(232,236,246,0.055)';
   return (
     <div
       data-cell
@@ -64,9 +63,7 @@ const StepCell = memo(function StepCell({
         width: w,
         height: h,
         background,
-        boxShadow: on
-          ? `1.5px 1.5px 0 ${INK}, 0 0 7px ${color}80`
-          : undefined,
+        boxShadow: on ? `0 0 12px -2px ${color}` : undefined,
       }}
     />
   );
@@ -252,7 +249,7 @@ export function StepGrid({
                 style={{
                   left: g * 4 * pitch,
                   width: 4 * pitch - GAP,
-                  background: g % 2 === 0 ? 'transparent' : 'rgba(23,23,28,0.05)',
+                  background: g % 2 === 0 ? 'transparent' : 'rgba(232,236,246,0.05)',
                 }}
               />
             ))}

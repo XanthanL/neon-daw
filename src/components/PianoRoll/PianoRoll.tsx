@@ -65,12 +65,12 @@ function KeyboardCol({
           <div
             key={midi}
             onPointerDown={() => preview(midi)}
-            className={`relative cursor-pointer ${black ? 'bg-[#2B2B33]' : 'bg-card'} hover:brightness-95`}
+            className={`relative cursor-pointer ${black ? 'bg-[#070a12]' : 'bg-[#1c2334]'} hover:brightness-125`}
             style={{
               height: ROW_H,
               boxShadow: isC
-                ? 'inset 0 -2px 0 rgba(23,23,28,0.32)'
-                : 'inset 0 -1px 0 rgba(23,23,28,0.14)',
+                ? 'inset 0 -2px 0 rgba(232,236,246,0.32)'
+                : 'inset 0 -1px 0 rgba(232,236,246,0.14)',
             }}
           >
             {isC && (
@@ -79,7 +79,7 @@ function KeyboardCol({
               </span>
             )}
             {black && (
-              <span className="absolute top-0 right-0 bottom-0 w-1.5 bg-ink" />
+              <span className="absolute top-0 right-0 bottom-0 w-1.5 bg-black/70" />
             )}
           </div>
         );
@@ -107,7 +107,7 @@ function Ruler({
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: `repeating-linear-gradient(90deg, rgba(23,23,28,0.3) 0 1px, transparent 1px ${stepW * 4}px)`,
+          backgroundImage: `repeating-linear-gradient(90deg, rgba(232,236,246,0.3) 0 1px, transparent 1px ${stepW * 4}px)`,
         }}
       />
       {Array.from({ length: bars }, (_, b) => (
@@ -227,10 +227,10 @@ export function PianoRoll() {
               key={o}
               type="button"
               onClick={() => setSnap(o)}
-              className={`shrink-0 cursor-pointer rounded-full border-2 border-ink px-2.5 py-1 text-xs font-bold text-ink transition-all ${
+              className={`shrink-0 cursor-pointer rounded-full border px-2.5 py-1 font-mono text-xs font-bold transition-colors ${
                 snap === o
-                  ? 'bg-neon-cyan shadow-[2px_2px_0_#17171C,0_0_10px_rgba(0,229,255,0.6)]'
-                  : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                  ? 'border-neon-cyan/70 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_14px_-4px_rgba(0,229,255,0.65)]'
+                  : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
               }`}
             >
               {o}
@@ -244,7 +244,7 @@ export function PianoRoll() {
             type="button"
             aria-label={t.pianoRoll.zoomOut}
             onClick={() => setStepW((w) => clamp(24, 64, w - 6))}
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-card text-ink shadow-hard-sm transition-all active:-translate-y-0.5"
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink/12 bg-ink/5 text-ink transition-colors hover:border-ink/25 active:scale-95"
           >
             <ZoomOut className="h-3.5 w-3.5" strokeWidth={2.6} />
           </button>
@@ -252,7 +252,7 @@ export function PianoRoll() {
             type="button"
             aria-label={t.pianoRoll.zoomIn}
             onClick={() => setStepW((w) => clamp(24, 64, w + 6))}
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-card text-ink shadow-hard-sm transition-all active:-translate-y-0.5"
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-ink/12 bg-ink/5 text-ink transition-colors hover:border-ink/25 active:scale-95"
           >
             <ZoomIn className="h-3.5 w-3.5" strokeWidth={2.6} />
           </button>
@@ -266,14 +266,19 @@ export function PianoRoll() {
               key={c.id}
               type="button"
               onClick={() => selectChannel(c.id)}
-              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-ink px-2.5 py-1 text-xs font-bold text-ink transition-all ${
+              className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
                 c.id === effectiveChannelId
-                  ? 'shadow-[2px_2px_0_#17171C,0_0_10px_rgba(0,229,255,0.45)]'
-                  : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                  ? ''
+                  : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
               }`}
               style={
                 c.id === effectiveChannelId
-                  ? { background: `color-mix(in srgb, ${c.color} 30%, #ffffff)` }
+                  ? {
+                      background: `color-mix(in srgb, ${c.color} 14%, transparent)`,
+                      borderColor: `color-mix(in srgb, ${c.color} 60%, transparent)`,
+                      color: c.color,
+                      boxShadow: `0 0 14px -4px ${c.color}`,
+                    }
                   : undefined
               }
             >
@@ -293,8 +298,8 @@ export function PianoRoll() {
               removeNotes([...selectedIds]);
               setSelectedIds(new Set());
             }}
-            className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border-2 border-ink bg-neon-pink px-2.5 text-[11px] font-extrabold text-ink transition-all active:-translate-y-0.5"
-            style={{ boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px rgba(255,61,190,0.6)' }}
+            className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-neon-pink bg-neon-pink px-2.5 text-[11px] font-extrabold text-bg transition-all active:scale-95"
+            style={{ boxShadow: '0 0 8px rgba(255,61,190,0.6)' }}
           >
             <Eraser className="h-3.5 w-3.5" strokeWidth={2.6} />
             {t.pianoRoll.deleteN(selectedIds.size)}
@@ -309,7 +314,7 @@ export function PianoRoll() {
       {/* 网格主体（单滚动容器：标尺吸顶 / 键盘吸左 / 力度条吸底） */}
       <div
         ref={scrollerRef}
-        className="relative min-h-0 flex-1 overflow-auto rounded-2xl border-2 border-ink bg-card"
+        className="relative min-h-0 flex-1 overflow-auto rounded-2xl border border-ink/10 bg-card"
       >
         <div style={{ width: KEY_W + totalSteps * stepW }}>
           {/* 标尺行 */}

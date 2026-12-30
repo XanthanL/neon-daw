@@ -55,8 +55,8 @@ function Card({
     <section className="card-sandwich flex flex-col gap-3 p-4">
       <div className="flex items-center gap-2.5">
         <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-card text-ink shadow-hard-sm"
-          style={{ boxShadow: `1.5px 1.5px 0 #17171C, 0 0 8px ${color}66` }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink/12 bg-ink/5 text-ink"
+          style={{ boxShadow: `0 0 8px ${color}66` }}
         >
           {icon}
         </span>
@@ -71,7 +71,7 @@ function Card({
 }
 
 const actionBtn =
-  'flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-card px-3.5 py-2.5 text-sm font-extrabold text-ink shadow-hard-sm transition-all hover:-translate-y-0.5 hover:shadow-hard active:translate-y-0 active:shadow-hard-sm disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-hard-sm cursor-pointer select-none';
+  'flex items-center justify-center gap-2 rounded-xl border border-ink/12 bg-ink/5 px-3.5 py-2.5 text-sm font-extrabold text-ink transition-all hover:-translate-y-0.5 hover:border-ink/25 hover:bg-ink/10 active:translate-y-0 disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer select-none';
 
 function MsgLine({ msg }: { msg: Msg | null }) {
   if (!msg) return null;
@@ -126,7 +126,7 @@ function ExportProgress({ prog, elapsed }: { prog: RenderProgress; elapsed: numb
         aria-valuemax={100}
         aria-valuenow={overall}
         aria-label={t.files.progressAria}
-        className="relative h-3 overflow-hidden rounded-full border-2 border-ink bg-panel"
+        className="relative h-3 overflow-hidden rounded-full border border-ink/10 bg-panel"
       >
         {indeterminate ? (
           <span className="progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-neon-pink shadow-glow-pink" />
@@ -316,10 +316,10 @@ export function Files() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setAudioTarget(v)}
-                  className={`flex-1 cursor-pointer rounded-lg border-2 border-ink px-2 py-1.5 text-xs font-extrabold transition-all select-none ${
+                  className={`flex-1 cursor-pointer rounded-lg border px-2 py-1.5 text-xs font-extrabold transition-all select-none ${
                     on
-                      ? 'bg-neon-cyan shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(0,229,255,0.5)]'
-                      : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                      ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan shadow-[0_0_14px_-4px_rgba(0,229,255,0.5)]'
+                      : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -339,10 +339,10 @@ export function Files() {
                       key={n}
                       type="button"
                       onClick={() => setLoops(n)}
-                      className={`h-8 w-10 cursor-pointer rounded-lg border-2 border-ink text-xs font-extrabold transition-all select-none ${
+                      className={`h-8 w-10 cursor-pointer rounded-lg border text-xs font-extrabold transition-all select-none ${
                         on
-                          ? 'bg-neon-pink shadow-[1.5px_1.5px_0_#17171C,0_0_8px_rgba(255,61,190,0.5)]'
-                          : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                          ? 'border-neon-pink/60 bg-neon-pink/15 text-neon-pink shadow-[0_0_14px_-4px_rgba(255,61,190,0.5)]'
+                          : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
                       }`}
                     >
                       ×{n}

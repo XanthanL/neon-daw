@@ -206,7 +206,7 @@ function Keyboard({
           }
         >
           {m % 12 === 0 && (
-            <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-black text-ink/40">
+            <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-black text-[#0b0d14]/50">
               {noteName(m)}
             </span>
           )}
@@ -225,7 +225,7 @@ function Keyboard({
             type="button"
             aria-label={noteName(m)}
             {...keyHandlers(m)}
-            className="absolute top-0 z-10 h-[58%] rounded-b-lg border-2 border-ink bg-ink transition-transform active:translate-y-0.5"
+            className="absolute top-0 z-10 h-[58%] rounded-b-lg border border-white/10 bg-[#07090f] shadow-[0_4px_10px_-2px_rgba(0,0,0,0.8)] transition-transform active:translate-y-0.5"
             style={{
               left: `${leftPct}%`,
               width: `${wPct}%`,
@@ -261,8 +261,8 @@ function StepDots({ color }: { color: string }) {
           key={i}
           className="h-2 rounded-full border transition-all duration-75"
           style={{
-            borderColor: i % 4 === 0 ? '#17171C' : '#17171C33',
-            background: i === lit ? color : '#E7E6EE',
+            borderColor: i % 4 === 0 ? 'rgba(232,236,246,0.34)' : 'rgba(232,236,246,0.12)',
+            background: i === lit ? color : 'rgba(232,236,246,0.08)',
             boxShadow: i === lit ? `0 0 6px ${color}` : undefined,
           }}
         />
@@ -308,14 +308,16 @@ export function LiveKeys() {
                 key={c.id}
                 type="button"
                 onClick={() => selectChannel(c.id)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-extrabold transition-all select-none ${
-                  on ? '' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-extrabold transition-colors select-none ${
+                  on ? '' : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
                 }`}
                 style={
                   on
                     ? {
-                        background: c.color,
-                        boxShadow: `1.5px 1.5px 0 #17171C, 0 0 8px ${c.color}90`,
+                        background: `color-mix(in srgb, ${c.color} 14%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${c.color} 60%, transparent)`,
+                        color: c.color,
+                        boxShadow: `0 0 14px -4px ${c.color}`,
                       }
                     : undefined
                 }
@@ -323,8 +325,8 @@ export function LiveKeys() {
                 <span
                   className="h-2.5 w-2.5 rounded-full"
                   style={{
-                    background: on ? '#17171C' : c.color,
-                    boxShadow: on ? undefined : `0 0 5px ${c.color}`,
+                    background: c.color,
+                    boxShadow: `0 0 5px ${c.color}`,
                   }}
                 />
                 {c.name}
@@ -339,7 +341,7 @@ export function LiveKeys() {
             aria-label={t.liveKeys.octaveDown}
             disabled={octaveShift <= -2}
             onClick={() => setOctaveShift((v) => v - 1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-card text-lg font-black leading-none shadow-hard-sm transition-all hover:-translate-y-0.5 disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-ink/12 bg-ink/5 text-lg leading-none font-black transition-colors hover:border-ink/25 disabled:opacity-30"
           >
             −
           </button>
@@ -351,7 +353,7 @@ export function LiveKeys() {
             aria-label={t.liveKeys.octaveUp}
             disabled={octaveShift >= 2}
             onClick={() => setOctaveShift((v) => v + 1)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-card text-lg font-black leading-none shadow-hard-sm transition-all hover:-translate-y-0.5 disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-ink/12 bg-ink/5 text-lg leading-none font-black transition-colors hover:border-ink/25 disabled:opacity-30"
           >
             +
           </button>
@@ -362,12 +364,12 @@ export function LiveKeys() {
           onClick={() => setRecordArmed((v) => !v)}
           whileTap={{ scale: 0.92 }}
           aria-label={recordArmed ? t.liveKeys.recordOff : t.liveKeys.recordOn}
-          className={`flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-2.5 py-1.5 text-xs font-extrabold transition-all select-none ${
-            recordArmed ? 'bg-neon-pink' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-extrabold transition-colors select-none ${
+            recordArmed ? 'border-neon-pink/70 bg-neon-pink/15 text-neon-pink' : 'border-ink/12 bg-ink/5 text-fg-muted hover:border-ink/25 hover:text-ink'
           }`}
           style={
             recordArmed
-              ? { boxShadow: '1.5px 1.5px 0 #17171C, 0 0 10px rgba(255,61,190,0.65)' }
+              ? { boxShadow: '0 0 10px rgba(255,61,190,0.65)' }
               : undefined
           }
         >
@@ -387,7 +389,7 @@ export function LiveKeys() {
               type="button"
               title={p.blurb}
               onClick={() => setSynth(selected.id, { ...p.params })}
-              className="shrink-0 cursor-pointer rounded-full border-2 border-ink bg-card px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink shadow-hard-sm transition-all hover:-translate-y-0.5"
+              className="shrink-0 cursor-pointer rounded-full border border-ink/10 bg-ink/[0.03] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-ink transition-colors hover:border-ink/25 hover:bg-ink/[0.07]"
             >
               <span
                 className="mr-1 inline-block h-2 w-2 rounded-full"

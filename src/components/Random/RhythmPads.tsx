@@ -8,8 +8,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { KEY_LABELS, LANES, LANE_COLOR } from './useRhythmRun';
 
-const INK = '#17171C';
-
 export function RhythmPads({
   variant,
   subscribeLanes,
@@ -50,25 +48,28 @@ export function RhythmPads({
           onPointerDown={down(l)}
           onPointerUp={up(l)}
           onPointerCancel={up(l)}
-          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-ink font-black select-none transition-all ${
+          className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border font-black select-none transition-all ${
             stage ? 'min-h-[96px] text-2xl' : 'h-11 text-sm'
           }`}
           style={{
-            background: held[l] ? LANE_COLOR[l] : 'var(--color-card)',
-            color: held[l] ? INK : 'rgba(23,23,28,0.7)',
-            boxShadow: held[l]
-              ? `1px 1px 0 ${INK}, 0 0 14px ${LANE_COLOR[l]}80`
-              : stage
-                ? `3px 3px 0 ${INK}`
-                : `2px 2px 0 ${INK}`,
-            transform: held[l] ? 'translateY(2px)' : undefined,
+            background: held[l]
+              ? `color-mix(in srgb, ${LANE_COLOR[l]} 20%, transparent)`
+              : 'rgba(232,236,246,0.035)',
+            borderColor: held[l] ? `color-mix(in srgb, ${LANE_COLOR[l]} 70%, transparent)` : undefined,
+            color: held[l] ? LANE_COLOR[l] : 'rgba(232,236,246,0.62)',
+            boxShadow: held[l] ? `0 0 24px -6px ${LANE_COLOR[l]}` : 'none',
+            transform: held[l] ? 'translateY(1px)' : undefined,
           }}
         >
           <span
-            className={`grid place-items-center rounded-md border-2 border-ink text-[10px] ${
+            className={`grid place-items-center rounded-md border text-[10px] ${
               stage ? 'h-8 w-8' : 'h-5 w-5'
             }`}
-            style={{ background: held[l] ? '#ffffff' : LANE_COLOR[l], boxShadow: '1px 1px 0 #17171C' }}
+            style={{
+              background: held[l] ? LANE_COLOR[l] : `${LANE_COLOR[l]}1f`,
+              borderColor: held[l] ? LANE_COLOR[l] : `${LANE_COLOR[l]}80`,
+              color: held[l] ? '#07080c' : LANE_COLOR[l],
+            }}
           >
             {l + 1}
           </span>
