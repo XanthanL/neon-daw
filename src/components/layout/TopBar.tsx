@@ -18,7 +18,7 @@ import {
   Undo2,
   Upload,
 } from 'lucide-react';
-import { engine } from '../../audio/engine';
+import { getEngine, onEngineReady } from '../../audio/engineClient';
 import { getProjectSnapshot, useProjectStore } from '../../stores/projectStore';
 import { useHistoryStore } from '../../stores/historyStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -48,12 +48,16 @@ function PlayStopButtons({ single = false }: { single?: boolean }) {
         size="lg"
         active={isPlaying}
         activeColor="#00E5FF"
-        onClick={() => void engine.togglePlay()}
+        onClick={() => void getEngine().then((e) => e.togglePlay())}
       >
         {isPlaying ? <Square /> : <Play />}
       </IconButton>
       {!single && (
-        <IconButton label={t.topbar.stopRestart} size="lg" onClick={() => engine.stop()}>
+        <IconButton
+          label={t.topbar.stopRestart}
+          size="lg"
+          onClick={() => void getEngine().then((e) => e.stop())}
+        >
           <Square />
         </IconButton>
       )}
@@ -282,19 +286,23 @@ function PatternSelect() {
 function MasterMeter() {
   const [level, setLevel] = useState(0);
 
+  // 订阅引擎的单条 RAF 电平总线（~30fps 节流）；不主动触发引擎加载，
+  // 等用户首次交互把引擎拉起来后再开始订阅（onEngineReady）
   useEffect(() => {
-    let raf = 0;
-    let last = 0;
-    const tick = (t: number) => {
-      if (t - last >= 33) {
-        // ~30fps，LevelMeter 自带 CSS 平滑
-        last = t;
-        setLevel(engine.getMasterLevel());
-      }
-      raf = requestAnimationFrame(tick);
+    let disposed = false;
+    let off: (() => void) | undefined;
+    const cancelWait = onEngineReady((e) => {
+      if (disposed) return;
+      off = e.subscribeLevels(['master'], (levels) => {
+        const v = levels.master ?? 0;
+        setLevel((prev) => (Math.abs(prev - v) < 0.004 ? prev : v));
+      });
+    });
+    return () => {
+      disposed = true;
+      cancelWait();
+      off?.();
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, []);
 
   return <LevelMeter value={level} orientation="horizontal" length={96} thickness={10} />;
@@ -411,7 +419,7 @@ function ResetButton() {
       activeColor="#FF3DBE"
       onClick={() => {
         if (!window.confirm(t.topbar.resetConfirm)) return;
-        engine.stop();
+        void getEngine().then((e) => e.stop());
         newProject();
       }}
     >
@@ -545,7 +553,10 @@ function OverflowSheet({ open, onClose }: { open: boolean; onClose: () => void }
           <HistoryButtons />
         </SheetCell>
         <SheetCell label={t.topbar.stopRestart}>
-          <IconButton label={t.topbar.stopRestart} onClick={() => engine.stop()}>
+          <IconButton
+            label={t.topbar.stopRestart}
+            onClick={() => void getEngine().then((e) => e.stop())}
+          >
             <Square />
           </IconButton>
         </SheetCell>

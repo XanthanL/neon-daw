@@ -6,6 +6,7 @@
 import { motion } from 'framer-motion';
 import { useUiStore } from '../../stores/uiStore';
 import { useT } from '../../i18n/ui';
+import { preloadModule } from './ModuleWorkspace';
 import { MODULES, type ModuleDef } from './modules';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 26 } as const;
@@ -45,6 +46,8 @@ function Tile({ m }: { m: ModuleDef }) {
       type="button"
       layoutId={`module-${m.id}`}
       onClick={() => setView(m.id)}
+      onPointerEnter={() => preloadModule(m.id)}
+      onFocus={() => preloadModule(m.id)}
       aria-label={t.nav.enter(m.label)}
       initial={false}
       whileHover={{ y: -4, rotate: -0.6, boxShadow: '5px 5px 0 #17171C' }}

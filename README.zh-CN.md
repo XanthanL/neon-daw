@@ -46,7 +46,7 @@
 - 14 种效果器：混响、延迟、EQ3、滤波、压缩、合唱、移相、失真、比特破碎、颤音、限制、立体声增宽…
 
 ### 🎛 Synth
-- 双振荡器 + 滤波器 + ADSR（带实时包络曲线）+ 16 预设 / 5 大类。
+- 双振荡器（各自波形 / 八度 / 失谐 cents / 电平）+ 滤波器 + ADSR（带实时包络曲线），16 预设 / 5 大类；每个合成器通道可选音源路由：**仅合成器 · 仅采样 · 采样 + 合成器叠加**。
 
 ### 🎼 Song
 - 6 条编排轨，按小节放置 / 移动 / 复制 / 删除 clip，整曲播放。
@@ -66,11 +66,11 @@
 
 ## 架构速览
 
-三个 Zustand store（`project` 持久化到 localStorage、`ui`、`history` 50 步快照撤销）驱动一个持有 Tone.js 走带与逐通道 / 逐轨节点图的 `AudioEngine`；离线导出复刻同一套建链规则，保证试听与导出一致。纯 TS 的 `src/utils/music` 引擎支撑"Random"生成，`src/i18n` 收中英文案字典。
+三个 Zustand store（`project` 持久化到 localStorage、`ui`、`history` 50 步快照撤销）驱动一个持有 Tone.js 走带与逐通道 / 逐轨节点图的 `AudioEngine`；离线导出复刻同一套建链规则，保证试听与导出一致。引擎与 Tone.js 按需懒加载（`engineClient`），八个模块各自分包，首屏不携带音频代码。纯 TS 的 `src/utils/music` 引擎支撑"Random"生成，`src/i18n` 收中英文案字典。
 
 ```
 src/
-  audio/        engine · 鼓合成 · 合成预设 · samples(本地打包) · effects · 离线渲染 · wav 编码
+  audio/        engine · 引擎懒加载客户端 · 合成声部配置 · 鼓合成 · 合成预设 · samples(本地打包) · effects · 离线渲染 · wav 编码
   stores/       project（持久化） · ui · history
   components/   8 模块 + 布局 + ui kit
   i18n/         语言状态 + 中英文案字典

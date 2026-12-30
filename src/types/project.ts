@@ -35,6 +35,9 @@ export type Waveform = 'sine' | 'square' | 'sawtooth' | 'triangle';
 /** 滤波器类型 */
 export type FilterType = 'lowpass' | 'highpass' | 'bandpass' | 'notch';
 
+/** 合成器声源路由：采样 / 合成器 / 两者叠加（undefined 通常在有采样时解析为 hybrid） */
+export type SourceMode = 'sampler' | 'synth' | 'hybrid';
+
 /** 合成器参数（双振荡器 + 滤波器 + ADSR） */
 export interface SynthParams {
   /* 振荡器 1 */
@@ -98,8 +101,10 @@ export interface Channel {
   kind: 'drum' | 'synth';
   color: string; // 通道功能色（荧光家族 8 色）
   synthParams?: SynthParams; // kind === 'synth' 时存在（合成回退 / 编辑源）
-  /** kind === 'synth' 时可选：采样乐器名（public/samples 文件夹），优先于合成器发声 */
+  /** kind === 'synth' 时可选：采样乐器名（public/samples 文件夹） */
   sampleInstrument?: string;
+  /** kind === 'synth' 时的声源路由；缺省：有采样乐器 → hybrid，无 → synth */
+  sourceMode?: SourceMode;
   drumType?: DrumType; // kind === 'drum' 时存在
   drumParams?: DrumTuneParams; // kind === 'drum' 时的音高/衰减调音
   mixerTrackId: string;

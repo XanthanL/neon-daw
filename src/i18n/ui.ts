@@ -160,6 +160,12 @@ const en = {
     emptyChannels: 'No synth channels in this project — add one in Channel Rack or draw a song in module 7.',
     keyboard: (name: string) => `Virtual keyboard · try ${name}`,
     adsr: 'ADSR envelope curve',
+    source: 'Sound source',
+    sourceSynth: 'Synth only',
+    sourceHybrid: 'Sampler + synth',
+    sourceSampler: 'Sampler only',
+    sourceHint:
+      'Hybrid layers the synth engine on top of the sampler — synth knobs always shape the synth layer.',
   },
 
   song: {
@@ -456,6 +462,11 @@ const zh: Dict = {
     emptyChannels: '工程中没有合成器通道 —— 请先到 Channel Rack 添加或键 7 随机抽卡生成',
     keyboard: (name) => `虚拟键盘 · 试奏 ${name}`,
     adsr: 'ADSR 包络曲线',
+    source: '音源',
+    sourceSynth: '仅合成器',
+    sourceHybrid: '采样 + 合成器',
+    sourceSampler: '仅采样',
+    sourceHint: 'hybrid 在采样上叠加合成层 —— 合成器旋钮始终作用于合成层。',
   },
 
   song: {

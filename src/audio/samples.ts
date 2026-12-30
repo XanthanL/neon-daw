@@ -17,17 +17,7 @@ import * as Tone from 'tone';
 /** 本地打包采样目录（随 base 变化，兼容 GitHub Pages 子路径） */
 export const SAMPLE_BASE = `${import.meta.env.BASE_URL}samples/`;
 
-/** 署名（README / 页脚展示，满足 CC-BY） */
-export const SAMPLE_ATTRIBUTION =
-  'Piano: Salamander Grand Piano v3 by Alexander Holm (CC-BY 3.0) · Other instruments: FluidR3_GM (CC-BY 3.0)';
-
-/** 常用采样乐器（与 public/samples 下的文件夹名一致） */
-export const SAMPLE_INSTRUMENTS = {
-  piano: 'piano',
-  ePiano: 'electric_piano_1',
-  bass: 'acoustic_bass',
-  strings: 'synth_strings_1',
-} as const;
+export { SAMPLE_ATTRIBUTION, SAMPLE_INSTRUMENTS } from './sampleInstruments';
 
 /** 历史工程里存过的旧文件夹名 → 现规范名 */
 const INSTRUMENT_ALIAS: Record<string, string> = {
@@ -168,6 +158,14 @@ export class SampleVoice {
     if (li === undefined) return;
     this.samplers[li].triggerRelease(noteName(midi), time);
     this.active.delete(midi);
+  }
+
+  /** 强制释放所有按住的采样音（停播兜底，防卡音） */
+  releaseAll(time?: number): void {
+    for (const [midi, li] of this.active) {
+      this.samplers[li].triggerRelease(noteName(midi), time);
+    }
+    this.active.clear();
   }
 
   dispose(): void {

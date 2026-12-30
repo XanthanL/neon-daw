@@ -46,7 +46,7 @@ drums (step sequencer) → melody (piano roll) → mix (fx + faders) → arrange
 - 14 effects: reverb, delays, EQ3, filter, compressor, chorus, phaser, distortion, bit-crusher, tremolo, limiter, stereo widener…
 
 ### 🎛 Synth
-- Dual oscillators + filter + ADSR with a live envelope curve, and a 16-preset library across 5 families.
+- Two real oscillators (waveform / octave / detune in cents / level each) + filter + ADSR with a live envelope curve, and a 16-preset library across 5 families. Each synth channel picks its sound source: **synth only · sampler only · sampler + synth blend**.
 
 ### 🎼 Song
 - 6 arrangement tracks; place / move / copy / delete pattern clips on a bar timeline.
@@ -66,11 +66,11 @@ drums (step sequencer) → melody (piano roll) → mix (fx + faders) → arrange
 
 ## Architecture, in one breath
 
-Three Zustand stores (`project` persisted to localStorage, `ui`, `history` for 50-step snapshot undo) feed a single `AudioEngine` that owns the Tone.js transport and a per-channel / per-track node graph; the offline exporter reuses the same chain-building rules so preview and export match. A pure-TS music engine (`src/utils/music`) powers the generative "Random" mode, and `src/i18n` holds the bilingual string tables.
+Three Zustand stores (`project` persisted to localStorage, `ui`, `history` for 50-step snapshot undo) feed a single `AudioEngine` that owns the Tone.js transport and a per-channel / per-track node graph; the offline exporter reuses the same chain-building rules so preview and export match. The engine and Tone.js are lazy-loaded (`engineClient`) and every module is code-split, so the first screen ships without audio code. A pure-TS music engine (`src/utils/music`) powers the generative "Random" mode, and `src/i18n` holds the bilingual string tables.
 
 ```
 src/
-  audio/        engine · drum synths · synth presets · samples (local) · effects · offline render · wav encoder
+  audio/        engine · engine client (lazy) · synth voice config · drum synths · synth presets · samples (local) · effects · offline render · wav encoder
   stores/       project (persisted) · ui · history
   components/   8 modules + layout + ui kit
   i18n/         language store + EN/中文 string tables

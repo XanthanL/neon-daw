@@ -5,7 +5,7 @@
  */
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { engine } from './audio/engine';
+import { getEngine } from './audio/engineClient';
 import { HomeGrid } from './components/layout/HomeGrid';
 import { MobileNavDrawer } from './components/layout/MobileNavDrawer';
 import { ModuleWorkspace } from './components/layout/ModuleWorkspace';
@@ -31,21 +31,42 @@ export default function App() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
   }, [lang, dict.app.title]);
 
-  /* 音频引擎初始化（幂等，StrictMode 双挂载安全） */
-  useEffect(() => {
-    engine.init();
-  }, []);
-
-  /* 首次用户交互解锁音频 */
+  /**
+   * 音频引擎按需加载：
+   * - 首次用户交互时 import('./engine')（Tone.js 单独分块，不进首屏包）并 unlock；
+   * - 挂载后空闲预取（不阻塞首屏），首次点击 Play 零等待。
+   * StrictMode 双挂载安全：getEngine() 单例 promise + engine.init() 幂等。
+   */
   useEffect(() => {
     const unlock = () => {
-      void engine.unlock();
+      void getEngine()
+        .then((e) => e.unlock())
+        .catch(() => {});
     };
     window.addEventListener('pointerdown', unlock, { once: true });
     window.addEventListener('keydown', unlock, { once: true });
+
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
+    const prefetch = () => {
+      void getEngine().catch(() => {});
+    };
+    // 空闲预取延后 3 秒：不与首屏资源争带宽；用户在 3 秒内点 Play 时由点击路径按需加载
+    timeoutHandle = window.setTimeout(() => {
+      timeoutHandle = undefined;
+      if (typeof window.requestIdleCallback === 'function') {
+        idleHandle = window.requestIdleCallback(prefetch, { timeout: 1500 });
+      } else {
+        prefetch();
+      }
+    }, 3000);
     return () => {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
+      if (idleHandle !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== undefined) window.clearTimeout(timeoutHandle);
     };
   }, []);
 
@@ -76,7 +97,7 @@ export default function App() {
       if (e.code === 'Space') {
         if (e.repeat) return;
         e.preventDefault();
-        void engine.togglePlay();
+        void getEngine().then((eng) => eng.togglePlay());
       } else if (e.key >= '1' && e.key <= '8') {
         const m = MODULES[Number(e.key) - 1];
         if (m) useUiStore.getState().setView(m.id);

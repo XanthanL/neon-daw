@@ -1,7 +1,8 @@
 /**
  * 离线渲染：把工程（当前 Pattern 或 Song 整曲）用 Tone.Offline 渲染为 AudioBuffer
  * 复刻在线引擎的信号链与调度规则：
- *   通道音源 → 轨道 input → FX 链（旁路跳过）→ Fader(volume²) → Pan → 静音/独奏门
+ *   通道音源（鼓 / 双振荡器合成器 / 本地采样，sourceMode 与在线一致）
+ *   → 轨道 input → FX 链（旁路跳过）→ Fader(volume²) → Pan → 静音/独奏门
  *   → Master Fader(volume²) → Limiter
  * 供键 8「导出音乐文件」生成 WAV。
  */
@@ -9,8 +10,15 @@ import * as Tone from 'tone';
 import type { Channel, Pattern, Project } from '../types/project';
 import { createDrumVoice, type DrumVoice } from './drumSynths';
 import { createFx } from './effects';
-import { synthParamsToOptions } from './engine';
 import { SampleVoice } from './samples';
+import {
+  HYBRID_SYNTH_TRIM,
+  oscLevel,
+  oscSemitones,
+  oscToOptions,
+  resolveSourceMode,
+  type SourceRouting,
+} from './synthVoice';
 
 const MASTER_ID = 'track-master';
 /** 渲染时长上限（秒），防止误配置渲染过久 */
@@ -62,11 +70,19 @@ export function estimateRenderSeconds(
 
 interface OfflineChannel {
   drum: DrumVoice | null;
-  poly: Tone.PolySynth<Tone.MonoSynth> | null;
+  /** 双振荡器：两条 MonoSynth 声部 */
+  poly1: Tone.PolySynth<Tone.MonoSynth> | null;
+  poly2: Tone.PolySynth<Tone.MonoSynth> | null;
   sample: SampleVoice | null;
-  semis: number;
+  route: SourceRouting;
+  /** 双振荡器相对根音的半音偏移 + osc2 电平（0 时跳过 osc2 触发） */
+  oct1: number;
+  oct2: number;
+  osc2Level: number;
   stepSeconds: number;
 }
+
+const SYNTH_FALLBACK_ROUTE: SourceRouting = { mode: 'synth', useSample: false, useSynth: true };
 
 /** 离线渲染工程为 AudioBuffer；onProgress 报告进度（调度 / 渲染阶段） */
 export async function renderProject(
@@ -157,29 +173,47 @@ export async function renderProject(
         if (ch.kind === 'drum' && ch.drumType) {
           const drum = createDrumVoice(ch.drumType, ch.drumParams ?? {});
           drum.output.connect(routeTarget);
-          voices.set(ch.id, { drum, poly: null, sample: null, semis: 0, stepSeconds: secPerStep });
+          voices.set(ch.id, {
+            drum,
+            poly1: null,
+            poly2: null,
+            sample: null,
+            route: SYNTH_FALLBACK_ROUTE,
+            oct1: 0,
+            oct2: 0,
+            osc2Level: 0,
+            stepSeconds: secPerStep,
+          });
         } else if (ch.kind === 'synth') {
-          const gain = new Tone.Gain(
-            Math.pow(ch.synthParams?.volume ?? 0.8, 2),
-          ).connect(routeTarget);
-          const poly = new Tone.PolySynth(
-            Tone.MonoSynth,
-            synthParamsToOptions(ch.synthParams),
-          ).connect(gain);
+          const p = ch.synthParams;
+          const route = resolveSourceMode(ch);
+          const synthTrim = route.useSample && route.useSynth ? HYBRID_SYNTH_TRIM : 1;
+          const gain = new Tone.Gain(Math.pow(p?.volume ?? 0.8, 2)).connect(routeTarget);
+          const poly1 = new Tone.PolySynth(Tone.MonoSynth, oscToOptions(p, 1));
+          const poly2 = new Tone.PolySynth(Tone.MonoSynth, oscToOptions(p, 2));
+          const osc1Gain = new Tone.Gain(oscLevel(p, 1) * synthTrim).connect(gain);
+          const osc2Gain = new Tone.Gain(oscLevel(p, 2) * synthTrim).connect(gain);
+          poly1.connect(osc1Gain);
+          poly2.connect(osc2Gain);
           const sample = ch.sampleInstrument ? new SampleVoice(ch.sampleInstrument) : null;
           if (sample) {
             sample.output.connect(gain);
-            const midis: number[] = [];
-            for (const p of proj.patterns)
-              for (const n of p.notes) if (n.channelId === ch.id) midis.push(n.pitch);
-            if (midis.length) pendingReady.push(sample.prepare(midis));
+            if (route.useSample) {
+              const midis: number[] = [];
+              for (const pat of proj.patterns)
+                for (const n of pat.notes) if (n.channelId === ch.id) midis.push(n.pitch);
+              if (midis.length) pendingReady.push(sample.prepare(midis));
+            }
           }
-          const p = ch.synthParams;
           voices.set(ch.id, {
             drum: null,
-            poly,
+            poly1,
+            poly2,
             sample,
-            semis: (p?.osc1Octave ?? 0) * 12 + (p?.osc2Detune ?? 0) / 100,
+            route,
+            oct1: oscSemitones(p, 1),
+            oct2: oscSemitones(p, 2),
+            osc2Level: oscLevel(p, 2),
             stepSeconds: secPerStep,
           });
         }
@@ -192,6 +226,36 @@ export async function renderProject(
       const vel01 = (v: number) => Math.min(1, Math.max(0.01, v / 127));
       const chById = new Map<string, Channel>(proj.channels.map((c) => [c.id, c]));
 
+      /** 与在线引擎 triggerSynthNote 同规则：sourceMode 路由 + 双振荡器 */
+      const triggerVoice = (
+        v: OfflineChannel,
+        midi: number,
+        dur: number,
+        time: number,
+        vel: number,
+      ): void => {
+        let sampleOk = false;
+        if (v.sample && v.route.useSample) {
+          if (v.sample.trigger(midi, dur, time, vel)) sampleOk = true;
+        }
+        if (!v.route.useSynth && sampleOk) return;
+        if (!v.poly1 || !v.poly2) return;
+        v.poly1.triggerAttackRelease(
+          Tone.Frequency(midi + v.oct1, 'midi').toFrequency(),
+          dur,
+          time,
+          vel,
+        );
+        if (v.osc2Level > 0.001) {
+          v.poly2.triggerAttackRelease(
+            Tone.Frequency(midi + v.oct2, 'midi').toFrequency(),
+            dur,
+            time,
+            vel,
+          );
+        }
+      };
+
       const schedulePatternStep = (pat: Pattern, localStep: number, time: number) => {
         for (const ch of proj.channels) {
           const sd = pat.steps[ch.id]?.[localStep];
@@ -200,13 +264,8 @@ export async function renderProject(
           if (!v) continue;
           if (v.drum) {
             v.drum.trigger(sd.velocity, time);
-          } else if (v.poly) {
-            v.poly.triggerAttackRelease(
-              Tone.Frequency(60 + v.semis, 'midi').toFrequency(),
-              secPerStep,
-              time,
-              vel01(sd.velocity),
-            );
+          } else if (v.poly1) {
+            triggerVoice(v, 60, secPerStep, time, vel01(sd.velocity));
           }
         }
         for (const n of pat.notes) {
@@ -215,14 +274,7 @@ export async function renderProject(
           const ch = chById.get(n.channelId);
           if (!v || !ch || ch.kind !== 'synth') continue;
           const dur = Math.min(n.lengthSteps * secPerStep, duration - time - 0.01);
-          if (v.sample?.trigger(n.pitch, dur, time, vel01(n.velocity))) continue;
-          if (!v.poly) continue;
-          v.poly.triggerAttackRelease(
-            Tone.Frequency(n.pitch + v.semis, 'midi').toFrequency(),
-            dur,
-            time,
-            vel01(n.velocity),
-          );
+          triggerVoice(v, n.pitch, dur, time, vel01(n.velocity));
         }
       };
 

@@ -9,11 +9,12 @@ import type {
   Note,
   Pattern,
   Project,
+  SourceMode,
   StepData,
   SynthParams,
 } from '../types/project';
 import { useHistoryStore } from './historyStore';
-import { SAMPLE_INSTRUMENTS } from '../audio/samples';
+import { SAMPLE_INSTRUMENTS } from '../audio/sampleInstruments';
 
 /* ============================================================
  * 工具
@@ -352,6 +353,8 @@ export interface ProjectState extends Project {
   removeNotes: (noteIds: string[]) => void;
   /* 通道合成器参数 */
   setChannelSynthParams: (channelId: string, patch: Partial<SynthParams>) => void;
+  /** 通道声源路由（采样 / 合成器 / 两者叠加） */
+  setChannelSourceMode: (channelId: string, mode: SourceMode) => void;
   /* 通道鼓调音参数（音高/衰减） */
   setChannelDrumParams: (channelId: string, patch: Partial<DrumTuneParams>) => void;
   /* 混音 */
@@ -651,6 +654,15 @@ export const useProjectStore = create<ProjectState>()(
               c.id === channelId && c.kind === 'synth' && c.synthParams
                 ? { ...c, synthParams: { ...c.synthParams, ...patch } }
                 : c,
+            ),
+          }));
+        },
+
+        /* ---------------- 通道声源路由 ---------------- */
+        setChannelSourceMode: (channelId, mode) => {
+          set((s) => ({
+            channels: s.channels.map((c) =>
+              c.id === channelId && c.kind === 'synth' ? { ...c, sourceMode: mode } : c,
             ),
           }));
         },

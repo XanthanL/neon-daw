@@ -220,17 +220,88 @@ const fmtCut = (f: number) =>
 
 const fmtTime = (v: number) => (v < 1 ? `${Math.round(v * 1000)}ms` : `${v.toFixed(2)}s`);
 
+/* ============================================================
+ * 声源路由切换（仅合成器 / 采样 + 合成器叠加 / 仅采样）
+ * ============================================================ */
+
+type UiSourceMode = 'synth' | 'hybrid' | 'sampler';
+
+const SOURCE_MODES: { value: UiSourceMode; label: string }[] = [
+  { value: 'synth', label: 'SYNTH' },
+  { value: 'hybrid', label: 'BLEND' },
+  { value: 'sampler', label: 'SAMPLE' },
+];
+
+function SourceModeButtons({
+  value,
+  hasSampler,
+  color,
+  onChange,
+}: {
+  value: UiSourceMode;
+  hasSampler: boolean;
+  color: string;
+  onChange: (m: UiSourceMode) => void;
+}) {
+  return (
+    <div className="flex items-center gap-1">
+      {SOURCE_MODES.map((m) => {
+        const active = value === m.value;
+        const disabled = !hasSampler && m.value !== 'synth';
+        return (
+          <button
+            key={m.value}
+            type="button"
+            aria-pressed={active}
+            disabled={disabled}
+            onClick={() => onChange(m.value)}
+            className={`h-8 cursor-pointer rounded-lg border-2 border-ink px-2.5 text-[10px] font-black text-ink transition-all select-none disabled:cursor-not-allowed disabled:opacity-35 ${
+              active ? '-translate-y-0.5' : 'bg-card shadow-hard-sm hover:-translate-y-0.5'
+            }`}
+            style={
+              active
+                ? { background: color, boxShadow: '1.5px 1.5px 0 #17171C, 0 0 8px ' + color + '90' }
+                : undefined
+            }
+          >
+            {m.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function SynthPanel({ channel }: { channel: Channel }) {
   const setSynth = useProjectStore((s) => s.setChannelSynthParams);
+  const setSourceMode = useProjectStore((s) => s.setChannelSourceMode);
   const set = useCallback(
     (patch: Partial<SynthParams>) => setSynth(channel.id, patch),
     [channel.id, setSynth],
   );
+  const t = useT();
   const p = channel.synthParams!;
   const color = channel.color;
+  const sourceMode: UiSourceMode =
+    channel.sourceMode ?? (channel.sampleInstrument ? 'hybrid' : 'synth');
 
   return (
     <div className="flex min-w-0 flex-1 flex-wrap content-start gap-3 overflow-y-auto pr-1">
+      {/* ---------- SOURCE（采样 / 合成器 / 叠加） ---------- */}
+      <div
+        className="flex w-full flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-bg-warm/70 px-3 py-2"
+        style={{ boxShadow: '2px 2px 0 #17171C' }}
+      >
+        <span className="label-caps">{t.synth.source}</span>
+        <SourceModeButtons
+          value={sourceMode}
+          hasSampler={Boolean(channel.sampleInstrument)}
+          color={color}
+          onChange={(m) => setSourceMode(channel.id, m)}
+        />
+        <span className="text-[10px] font-semibold text-fg-muted">{t.synth.sourceHint}</span>
+      </div>
+
       {/* ---------- OSC 1 ---------- */}
       <Section title="OSC 1">
         <div className="flex flex-col items-center gap-2.5">

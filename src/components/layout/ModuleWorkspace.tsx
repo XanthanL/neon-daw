@@ -1,21 +1,41 @@
 /**
  * 模块工作区容器：与首页方块共享 layoutId，点击方块后 spring 弹性放大为完整工作视图。
- * 八个模块均已接入真实工作区（BODIES 渲染表）。
+ * 八个模块全部按需懒加载（各自独立 chunk：Tone 引擎、Random 生成器与曲风数据不再进首屏包）；
+ * 首页 hover / focus 时由 preloadModule 预取对应 chunk，点击进入零等待。
  */
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useProjectStore } from '../../stores/projectStore';
 import type { ViewModule } from '../../stores/uiStore';
 import { useT, type Dict } from '../../i18n/ui';
-import { ChannelRack } from '../ChannelRack/ChannelRack';
-import { PianoRoll } from '../PianoRoll/PianoRoll';
-import { Mixer } from '../Mixer/Mixer';
-import { Synth } from '../Synth/Synth';
-import { Song } from '../Song/Song';
-import { LiveKeys } from '../Keyboard/LiveKeys';
-import { RandomDraw } from '../Random/RandomDraw';
-import { Files } from '../Files/Files';
 import { moduleByView, type ModuleDef, type ModuleId } from './modules';
+
+const loaders = {
+  channelRack: () => import('../ChannelRack/ChannelRack'),
+  pianoRoll: () => import('../PianoRoll/PianoRoll'),
+  mixer: () => import('../Mixer/Mixer'),
+  synth: () => import('../Synth/Synth'),
+  song: () => import('../Song/Song'),
+  keyboard: () => import('../Keyboard/LiveKeys'),
+  random: () => import('../Random/RandomDraw'),
+  files: () => import('../Files/Files'),
+} satisfies Record<ModuleId, () => Promise<unknown>>;
+
+/** 预加载某模块的代码块（首页 hover / focus 时调用，点击进入零等待） */
+export function preloadModule(id: ModuleId): void {
+  void loaders[id]();
+}
+
+const BODIES: Record<ModuleId, ComponentType> = {
+  channelRack: lazy(() => loaders.channelRack().then((m) => ({ default: m.ChannelRack }))),
+  pianoRoll: lazy(() => loaders.pianoRoll().then((m) => ({ default: m.PianoRoll }))),
+  mixer: lazy(() => loaders.mixer().then((m) => ({ default: m.Mixer }))),
+  synth: lazy(() => loaders.synth().then((m) => ({ default: m.Synth }))),
+  song: lazy(() => loaders.song().then((m) => ({ default: m.Song }))),
+  keyboard: lazy(() => loaders.keyboard().then((m) => ({ default: m.LiveKeys }))),
+  random: lazy(() => loaders.random().then((m) => ({ default: m.RandomDraw }))),
+  files: lazy(() => loaders.files().then((m) => ({ default: m.Files }))),
+};
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 26 } as const;
 
@@ -81,20 +101,22 @@ function WorkspaceHeader({ m }: { m: ModuleDef }) {
   );
 }
 
-const BODIES: Record<ModuleId, ReactNode> = {
-  channelRack: <ChannelRack />,
-  pianoRoll: <PianoRoll />,
-  mixer: <Mixer />,
-  synth: <Synth />,
-  song: <Song />,
-  keyboard: <LiveKeys />,
-  random: <RandomDraw />,
-  files: <Files />,
-};
+/** 懒加载 chunk 取回期间的占位（模块级脉冲点，无文案） */
+function ModuleFallback({ color }: { color: string }) {
+  return (
+    <div className="flex min-h-0 flex-1 items-center justify-center" aria-busy="true">
+      <span
+        className="h-3 w-3 animate-ping rounded-full"
+        style={{ background: color, boxShadow: `0 0 10px ${color}` }}
+      />
+    </div>
+  );
+}
 
 export function ModuleWorkspace({ module }: { module: ViewModule }) {
   const def = moduleByView(module);
   if (!def) return null;
+  const Body = BODIES[def.id];
 
   return (
     <motion.div
@@ -112,7 +134,9 @@ export function ModuleWorkspace({ module }: { module: ViewModule }) {
           className="flex h-full min-h-0 flex-col"
         >
           <WorkspaceHeader m={def} />
-          {BODIES[def.id]}
+          <Suspense fallback={<ModuleFallback color={def.color} />}>
+            <Body />
+          </Suspense>
         </motion.div>
       </AnimatePresence>
     </motion.div>
